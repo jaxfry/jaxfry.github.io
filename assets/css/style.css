@@ -536,7 +536,9 @@ p {
         text-transform: uppercase;
         letter-spacing: 0.08em;
     }
+}
 
+@media (hover: none), (pointer: coarse) {
     .cursor-dot, .cursor-outline {
         display: none;
     }
