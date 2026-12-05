@@ -91,7 +91,20 @@
                 if (hero) {
                     var printContact = document.createElement('p');
                     printContact.className = 'pf-print-contact';
-                    printContact.textContent = 'Burnaby, BC  ·  ' + address + '  ·  github.com/jaxfry  ·  jaxfry.github.io';
+
+                    var makeLink = function (href, label) {
+                        var a = document.createElement('a');
+                        a.href = href;
+                        a.textContent = label;
+                        return a;
+                    };
+
+                    printContact.appendChild(document.createTextNode('Burnaby, BC  ·  '));
+                    printContact.appendChild(makeLink('mailto:' + address, address));
+                    printContact.appendChild(document.createTextNode('  ·  '));
+                    printContact.appendChild(makeLink('https://github.com/jaxfry', 'github.com/jaxfry'));
+                    printContact.appendChild(document.createTextNode('  ·  '));
+                    printContact.appendChild(makeLink('https://jaxfry.github.io', 'jaxfry.github.io'));
                     hero.appendChild(printContact);
                 }
                 if (heroLinks) {

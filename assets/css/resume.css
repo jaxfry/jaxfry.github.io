@@ -366,6 +366,16 @@ body::after {
     color: var(--pf-text);
 }
 
+.pf-project-card h3 a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+.pf-project-card h3 a:hover {
+    color: var(--pf-accent);
+}
+
 .pf-project-card p {
     font-size: 0.9rem;
     color: var(--pf-text-light);
@@ -613,6 +623,16 @@ body::after {
         color: #334155;
         margin: 0;
         font-weight: 500;
+    }
+
+    .pf-print-contact a {
+        color: #1d4ed8;
+        text-decoration: none;
+    }
+
+    .pf-project-card h3 a {
+        color: #111111;
+        text-decoration: none;
     }
 
     /* Compact Sections */
