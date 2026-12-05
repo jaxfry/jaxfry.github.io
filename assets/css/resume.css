@@ -86,6 +86,54 @@ body::after {
     color: #fff !important;
 }
 
+.pf-nav-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: transparent;
+    color: var(--pf-text);
+    border: 1px solid var(--pf-border);
+    padding: 0.3rem 0.8rem;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.pf-nav-pdf:hover {
+    border-color: var(--pf-accent);
+    color: var(--pf-accent);
+    background: var(--pf-bg-alt);
+}
+
+.pf-hero-pdf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    color: var(--pf-text);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--pf-border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.pf-hero-pdf-btn:hover {
+    border-color: var(--pf-accent);
+    color: var(--pf-accent);
+    background: var(--pf-bg-alt);
+}
+
+.pf-print-contact {
+    display: none;
+}
+
 /* ===== Hero Section ===== */
 
 .pf-hero {
@@ -406,5 +454,254 @@ body::after {
 
     .pf-topnav-links {
         gap: 1rem;
+    }
+}
+
+/* ===== Clean 1-Page ATS-Friendly PDF Print Layout ===== */
+
+@page {
+    size: letter;
+    margin: 0.42in 0.52in;
+}
+
+@media print {
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        font-size: 9.2pt;
+        line-height: 1.32;
+        color: #111111;
+        background: #ffffff;
+    }
+
+    .pf-topnav,
+    .pf-footer,
+    .pf-hero-links {
+        display: none !important;
+    }
+
+    /* Compact Classic Resume Header */
+    .pf-hero {
+        max-width: 100%;
+        padding: 0 0 0.1in;
+        margin: 0 0 0.1in;
+        text-align: center;
+        border-bottom: 1.5pt solid #111111;
+    }
+
+    .pf-hero h1 {
+        font-size: 18pt;
+        font-weight: 800;
+        margin: 0 0 0.03in;
+        color: #111111;
+        letter-spacing: -0.01em;
+    }
+
+    .pf-hero .pf-tagline {
+        font-size: 9.2pt;
+        color: #334155;
+        margin: 0 0 0.04in;
+    }
+
+    .pf-print-contact {
+        display: block !important;
+        font-size: 8.6pt;
+        color: #334155;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    /* Compact Sections */
+    .pf-section {
+        max-width: 100%;
+        padding: 0;
+        margin: 0 0 0.12in;
+    }
+
+    .pf-section + .pf-section {
+        border-top: none;
+    }
+
+    .pf-section-title {
+        font-size: 9.8pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #111111;
+        border-bottom: 0.75pt solid #cbd5e1;
+        padding-bottom: 2pt;
+        margin: 0 0 0.07in;
+        page-break-after: avoid;
+        break-after: avoid;
+    }
+
+    .pf-section p {
+        font-size: 8.9pt;
+        color: #222222;
+        margin: 0 0 0.05in;
+        line-height: 1.32;
+    }
+
+    /* Education */
+    .pf-edu-item {
+        margin-top: 0.04in !important;
+        gap: 0.25rem;
+    }
+
+    .pf-edu-item:first-of-type {
+        margin-top: 0 !important;
+    }
+
+    .pf-edu-item span:first-child {
+        font-size: 9.2pt;
+        font-weight: 700;
+        color: #111111;
+    }
+
+    .pf-edu-item span:last-child {
+        font-size: 8.5pt;
+        color: #475569;
+    }
+
+    .pf-edu-item + p {
+        margin-top: 0 !important;
+        margin-bottom: 0.04in !important;
+        font-size: 8.4pt !important;
+        color: #475569 !important;
+    }
+
+    /* Skills: Classic Inline Comma-Separated Lines (not bulky web pills) */
+    .pf-skills-group {
+        display: flex;
+        align-items: baseline;
+        gap: 0.08in;
+        margin-bottom: 0.03in;
+    }
+
+    .pf-skills-group h3 {
+        font-size: 8.8pt;
+        font-weight: 700;
+        text-transform: none;
+        letter-spacing: 0;
+        color: #111111;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .pf-skills-group h3::after {
+        content: ":";
+    }
+
+    .pf-skills-group .pf-tags,
+    .pf-project-card .pf-tags {
+        display: inline;
+        gap: 0;
+    }
+
+    .pf-skills-group .pf-tag,
+    .pf-project-card .pf-tag {
+        display: inline;
+        background: none;
+        color: #222222;
+        font-size: 8.7pt;
+        font-weight: 400;
+        padding: 0;
+        border-radius: 0;
+    }
+
+    .pf-tag::after {
+        content: ", ";
+    }
+
+    .pf-tag:last-child::after {
+        content: "";
+    }
+
+    /* Experience */
+    .pf-exp-item {
+        margin-bottom: 0.09in;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .pf-exp-header {
+        margin-bottom: 0;
+    }
+
+    .pf-exp-role {
+        font-size: 9.4pt;
+        font-weight: 700;
+        color: #111111;
+    }
+
+    .pf-exp-date {
+        font-size: 8.4pt;
+        color: #475569;
+    }
+
+    .pf-exp-org {
+        font-size: 8.7pt;
+        color: #334155;
+        font-weight: 600;
+        font-style: italic;
+        margin-bottom: 0.03in;
+    }
+
+    .pf-exp-item ul {
+        padding-left: 0.18in;
+        font-size: 8.7pt;
+        color: #222222;
+    }
+
+    .pf-exp-item ul li {
+        margin-bottom: 0.02in;
+    }
+
+    /* Projects: Strip Web Cards into Clean Resume Entries */
+    .pf-projects-grid {
+        display: block;
+    }
+
+    .pf-project-card {
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        margin-bottom: 0.08in;
+        box-shadow: none;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .pf-project-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .pf-project-card h3 {
+        font-size: 9.2pt;
+        font-weight: 700;
+        color: #111111;
+        margin: 0 0 0.01in;
+    }
+
+    .pf-project-card p {
+        font-size: 8.6pt;
+        color: #222222;
+        margin: 0 0 0.01in;
+    }
+
+    .pf-project-card .pf-tags::before {
+        content: "Technologies: ";
+        font-size: 8.2pt;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .pf-project-card .pf-tag {
+        font-size: 8.2pt;
+        color: #475569;
     }
 }
