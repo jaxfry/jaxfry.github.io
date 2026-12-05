@@ -281,33 +281,120 @@ body::after {
 
 .pf-projects-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.25rem;
 }
 
 .pf-project-card {
     border: 1px solid var(--pf-border);
-    border-radius: 10px;
-    padding: 1.5rem;
-    transition: box-shadow 0.2s, border-color 0.2s;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--pf-bg);
+    transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .pf-project-card:hover {
     border-color: var(--pf-accent);
-    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.08);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
+    transform: translateY(-2px);
+}
+
+.pf-project-media {
+    width: 100%;
+    height: 170px;
+    overflow: hidden;
+    background: #0f172a;
+    border-bottom: 1px solid var(--pf-border);
+    flex-shrink: 0;
+}
+
+.pf-project-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.pf-project-card:hover .pf-project-media img {
+    transform: scale(1.04);
+}
+
+.pf-project-pcb-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.28), transparent 55%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 20px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 20px),
+        #0f172a;
+    color: #93c5fd;
+}
+
+.pf-project-pcb-banner i {
+    font-size: 2.2rem;
+    color: #60a5fa;
+}
+
+.pf-project-pcb-banner span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.75);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+.pf-project-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .pf-project-card h3 {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 700;
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.45rem;
     color: var(--pf-text);
 }
 
 .pf-project-card p {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--pf-text-light);
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.85rem;
+    line-height: 1.55;
+    flex: 1;
+}
+
+.pf-project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--pf-border);
+}
+
+.pf-project-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--pf-accent);
+    text-decoration: none;
+}
+
+.pf-project-links a:hover {
+    text-decoration: underline;
 }
 
 .pf-tags {
@@ -455,6 +542,10 @@ body::after {
     .pf-topnav-links {
         gap: 1rem;
     }
+
+    .pf-projects-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ===== Clean 1-Page ATS-Friendly PDF Print Layout ===== */
@@ -487,7 +578,9 @@ body::after {
 
     .pf-topnav,
     .pf-footer,
-    .pf-hero-links {
+    .pf-hero-links,
+    .pf-project-media,
+    .pf-project-links {
         display: none !important;
     }
 
@@ -685,8 +778,14 @@ body::after {
         padding: 0;
         margin: 0;
         box-shadow: none;
+        overflow: visible;
         page-break-inside: avoid;
         break-inside: avoid;
+    }
+
+    .pf-project-body {
+        padding: 0;
+        display: block;
     }
 
     .pf-project-card h3 {
