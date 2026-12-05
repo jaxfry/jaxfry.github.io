@@ -1,215 +1,3498 @@
-
 <!DOCTYPE html>
-<html>
-<script type="text/javascript">
-  (function (c, l, a, r, i, t, y) {
-    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
-    t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
-    y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-  })(window, document, "clarity", "script", "ybr6nasnrl");
-</script>
-  <meta property="og:title" content="A website that crashes browsers!" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://jaxfry.github.io/pages/crash" />
-  <meta property="og:description" content="Wow! A website that can crash browsers! Only works if people click ok when asked. Works for many broswers!" />
-  <meta name="theme-color" content="#FF0000">
-<style>
-.play-button {
-  background-color: #FF4E50;
-  border: none;
-  color: red;
-  padding: 20px 40px;
-  text-align: center;
-  text-decoration: none;
-  display: inline-block;
-  font-size: 24px;
-  font-weight: bold;
-  text-transform: uppercase;
-  border-radius: 10px;
-  cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  transition: all 0.3s ease;
-}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash — Browser Tab Stress Test | JaxFry</title>
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="/favicon.png">
+  <meta property="og:title" content="Crash — Browser Tab Stress Test">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jaxfry.github.io/pages/crash/">
+  <meta property="og:description" content="An opt-in browser tab stress test and unhinged Nyan Cat browser-API chaos lab built by JaxFry.">
+  <meta name="theme-color" content="#f89326">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Montserrat:wght@400;600;700;800;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <script type="text/javascript">
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+      t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, "clarity", "script", "ybr6nasnrl");
+  </script>
+  <style>
+    :root {
+      --bg: #1c1c1c;
+      --surface: #252525;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #eaeaea;
+      --muted: rgba(234, 234, 234, 0.72);
+      --accent: #f89326;
+      --danger: #e5484d;
+      --danger-hover: #ff5c62;
+    }
 
-.play-button:hover {
-  background-color: #FF1E00;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-}
+    * { box-sizing: border-box; }
 
-.read {
-  font-size: 20px;
-  font-weight: bold;
-  text-transform: uppercase;
-  color: #ffbf2b;
-}
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
 
-</style>
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      overflow-x: hidden;
+      transition: background-color 0.5s ease;
+    }
+
+    body.nyan-active {
+      background: #031936;
+      user-select: none;
+    }
+
+    body.melt-active #world-wrap {
+      filter: url(#nyan-melt-filter);
+    }
+
+    body.acid-active #world-wrap {
+      animation: acid-hue 4s linear infinite;
+    }
+
+    @keyframes acid-hue {
+      0% { filter: hue-rotate(0deg) saturate(1.5) contrast(1.1); }
+      50% { filter: hue-rotate(180deg) saturate(2.1) contrast(1.22); }
+      100% { filter: hue-rotate(360deg) saturate(1.5) contrast(1.1); }
+    }
+
+    #world-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+      perspective: 1100px;
+    }
+
+    /* Full-Viewport Layered Canvases */
+    #trail-canvas,
+    #stage-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    #trail-canvas { z-index: 1; pointer-events: none; }
+    #stage-canvas { z-index: 2; pointer-events: none; }
+    body.nyan-active #stage-canvas { pointer-events: auto; }
+
+    /* Diagonal Chaos Marquee Ribbons */
+    .chaos-ribbon {
+      position: fixed;
+      left: -12vw;
+      width: 124vw;
+      z-index: 6;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        45deg,
+        #ffd500,
+        #ffd500 18px,
+        #111111 18px,
+        #111111 36px
+      );
+      color: #fff;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      padding: 6px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+
+    .chaos-ribbon span {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.82);
+      padding: 3px 16px;
+      animation: ribbon-scroll 9s linear infinite;
+    }
+
+    #ribbon-top { top: 28px; transform: rotate(-2.5deg); }
+    #ribbon-bottom { bottom: 26px; transform: rotate(2deg); }
+    #ribbon-bottom span { animation-direction: reverse; }
+
+    @keyframes ribbon-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Virtual OS Hydra Windows Layer */
+    #virtual-os {
+      position: fixed;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .vos-win {
+      position: fixed;
+      top: 0;
+      left: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0a2042;
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(248, 147, 38, 0.28);
+      pointer-events: auto;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    .vos-win.term-win {
+      background: #060b07;
+      border-color: #22c55e;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8), 0 0 24px rgba(34, 197, 94, 0.3);
+    }
+
+    .vos-titlebar {
+      height: 28px;
+      padding: 0 6px 0 9px;
+      background: linear-gradient(90deg, #ff2a5f, #ff9900, #ffd500, #33dd55, #0099ff, #8a3ffc);
+      background-size: 200% 100%;
+      animation: rainbow-shift 2.5s linear infinite;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: grab;
+      color: #111;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+      flex-shrink: 0;
+    }
+
+    .term-win .vos-titlebar {
+      background: linear-gradient(90deg, #14532d, #22c55e);
+      color: #ecfdf5;
+      text-shadow: none;
+    }
+
+    .vos-titlebar:active { cursor: grabbing; }
+
+    .vos-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vos-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+    .vos-btn {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.88);
+      color: #111;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .vos-btn:hover { background: #ff4d4f; color: #fff; }
+
+    .vos-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .term-body {
+      flex: 1;
+      padding: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      line-height: 1.48;
+      color: #4ade80;
+      text-align: left;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    .vos-letter {
+      font-size: 3.1rem;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, #ff4d4f, #ffd500, #33ff66, #38bdf8, #d946ef);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    .vos-cat-img {
+      width: 78%;
+      max-width: 112px;
+      height: auto;
+      border-radius: 6px;
+      image-rendering: pixelated;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .vos-caption {
+      margin-top: 6px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes rainbow-shift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* Main Control Card */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 760px;
+      background: linear-gradient(145deg, rgba(40, 40, 40, 0.94), rgba(26, 26, 26, 0.96));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52);
+      transition: transform 0.1s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    body.nyan-active .card {
+      border-color: rgba(248, 147, 38, 0.65);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.7),
+        0 0 0 2px rgba(255, 94, 156, 0.28),
+        0 0 45px rgba(248, 147, 38, 0.3);
+    }
+
+    .card.glitch-hit {
+      text-shadow: -3px 0 #ff0055, 3px 0 #00f0ff;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      margin: 0 0 0.7rem;
+      line-height: 1.15;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.62;
+      margin: 0 0 1.1rem;
+      font-size: 0.95rem;
+    }
+
+    .warning {
+      padding: 0.85rem 1.05rem;
+      border-radius: 10px;
+      border: 1px solid rgba(229, 72, 77, 0.38);
+      background: rgba(229, 72, 77, 0.11);
+      color: #ffd0d2;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      margin-bottom: 1.25rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 0.95rem;
+      position: relative;
+    }
+
+    body.nyan-active .intro-copy,
+    body.nyan-active .warning {
+      display: none;
+    }
+
+    body.nyan-active .card {
+      max-width: 620px;
+      padding: 1.5rem 1.75rem;
+    }
+
+    .nyan-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .nyan-deck[hidden] { display: none; }
+
+    .key-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 520px) {
+      .key-bar {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 1.4rem 1.2rem;
+      }
+    }
+
+    .key-prompt {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .key-prompt:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(248, 147, 38, 0.6);
+    }
+
+    .key-prompt.key-abort:hover {
+      border-color: rgba(239, 68, 68, 0.7);
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 62px;
+      padding: 0.36rem 0.6rem;
+      border-radius: 7px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #323232, #1b1b1b);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+      flex-shrink: 0;
+    }
+
+    .key-prompt.key-space .keycap {
+      background: linear-gradient(180deg, #ffb13b, #e86b1c);
+      color: #141414;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .key-prompt.key-abort .keycap {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .key-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .key-meta strong {
+      font-size: 0.84rem;
+      color: #ffffff;
+    }
+
+    .key-meta small {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .experience-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .extras-drawer {
+      width: 100%;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.45rem 0.75rem;
+    }
+
+    .extras-drawer summary {
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .extras-drawer summary::-webkit-details-marker { display: none; }
+    .extras-drawer[open] summary { color: var(--accent); margin-bottom: 0.6rem; }
+
+    .deck-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 0.76rem 1.14rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-nyan {
+      background: linear-gradient(135deg, #ff9f2e, #ff5e9c);
+      color: #161616;
+      box-shadow: 0 6px 20px rgba(248, 147, 38, 0.3);
+    }
+
+    .btn-nyan:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-unhinged {
+      background: linear-gradient(135deg, #ff0055, #ff9900, #ffd500, #22c55e, #38bdf8, #a855f7);
+      background-size: 220% 220%;
+      animation: rainbow-shift 2.8s linear infinite;
+      color: #111;
+      font-weight: 900;
+      box-shadow: 0 6px 26px rgba(255, 0, 85, 0.38);
+    }
+
+    .btn-unhinged:hover { transform: translateY(-1px) scale(1.02); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover { background: var(--danger-hover); }
+
+    .btn-chaos {
+      background: linear-gradient(135deg, #ffd500, #ff6b2b, #ff2a85);
+      color: #141414;
+      padding: 0.56rem 0.88rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .btn-pip {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      padding: 0.56rem 0.88rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .btn-pip:hover { background: rgba(56, 189, 248, 0.28); }
+
+    .btn-pip.pulse-highlight {
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.65), 0 0 22px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-mod {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 0.52rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .btn-mod:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .btn-mod.active {
+      background: rgba(248, 147, 38, 0.24);
+      border-color: #f89326;
+      color: #ffe2b8;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.16); }
+
+    /* Runaway Stop Button */
+    #stop-btn.runaway {
+      position: fixed;
+      z-index: 95;
+      background: #ff2a5f;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(255, 42, 95, 0.55);
+    }
+
+    /* Always-clickable Panic Pill (never dodges!) */
+    #panic-abort {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 120;
+      padding: 6px 11px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      backdrop-filter: blur(8px);
+      display: none;
+    }
+
+    #panic-abort:hover { background: #dc2626; color: #fff; }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.7rem;
+      padding: 0.9rem;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border);
+      margin-bottom: 0.95rem;
+    }
+
+    .stat-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #nyan-banner {
+      min-height: 1.5em;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.96rem;
+      letter-spacing: 0.02em;
+      margin: 0;
+    }
+
+    .footer-note {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: rgba(234, 234, 234, 0.55);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .footer-note a { color: var(--accent); text-decoration: none; }
+    .footer-note a:hover { text-decoration: underline; }
+
+    /* Fake Unwinnable CAPTCHA Modal */
+    #fake-captcha {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+    }
+
+    .captcha-box {
+      width: 340px;
+      background: #ffffff;
+      color: #111;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .captcha-head {
+      background: #1a73e8;
+      color: #fff;
+      padding: 14px 16px;
+    }
+
+    .captcha-head small { display: block; font-size: 12px; opacity: 0.9; }
+    .captcha-head strong { font-size: 20px; display: block; }
+
+    .captcha-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px;
+      background: #f1f3f4;
+    }
+
+    .captcha-cell {
+      aspect-ratio: 1;
+      background: #031936;
+      border: 3px solid transparent;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+    }
+
+    .captcha-cell.picked {
+      border-color: #1a73e8;
+      transform: scale(0.92);
+    }
+
+    .captcha-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .captcha-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-top: 1px solid #e0e0e0;
+      font-size: 12px;
+      color: #444;
+    }
+
+    .captcha-verify {
+      background: #1a73e8;
+      color: #fff;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Fake BSOD Gag Overlay (1.8s dramatic gag on Lv. 5) */
+    #fake-bsod {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: #0078d7;
+      color: #ffffff;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10vw;
+    }
+
+    #fake-bsod .frown { font-size: clamp(4rem, 11vw, 7.5rem); font-weight: 300; margin-bottom: 1rem; }
+    #fake-bsod p { color: #ffffff; font-size: clamp(1rem, 2.2vw, 1.45rem); max-width: 720px; margin: 0 0 1rem; }
+    #fake-bsod code { font-family: "JetBrains Mono", monospace; font-size: 0.9rem; opacity: 0.92; }
+
+    /* Pointer-Lock Rogue Cursor Swarm */
+    #fake-cursors {
+      position: fixed;
+      inset: 0;
+      z-index: 105;
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+    }
+
+    .fake-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      transform-origin: 4px 2px;
+      will-change: transform;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+    }
+
+    #pip-video,
+    #webcam-video {
+      position: fixed;
+      width: 2px;
+      height: 2px;
+      opacity: 0.001;
+      pointer-events: none;
+      bottom: 0;
+      right: 0;
+    }
+
+    .cam-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    .cam-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    .cam-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #4ade80;
+      text-shadow: 0 1px 4px #000;
+      box-shadow: inset 0 0 0 3px rgba(255, 153, 204, 0.75);
+    }
+
+    .cam-rec {
+      color: #ff4d4f;
+      letter-spacing: 0.08em;
+    }
+
+    /* Print Receipt of Doom */
+    #print-receipt { display: none; }
+
+    @media print {
+      body * { display: none !important; }
+      #print-receipt, #print-receipt * {
+        display: block !important;
+        color: #000 !important;
+        background: #fff !important;
+      }
+      #print-receipt {
+        padding: 24px;
+        font-family: monospace;
+        white-space: pre-wrap;
+        border: 4px dashed #000;
+      }
+    }
+  </style>
+</head>
 <body>
+  <!-- Hidden SVG Liquid Acid Melt Filter -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="nyan-melt-filter">
+        <feTurbulence id="melt-turb" type="fractalNoise" baseFrequency="0.015 0.03" numOctaves="2" result="noise" />
+        <feDisplacementMap id="melt-disp" in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
 
+  <canvas id="trail-canvas" aria-hidden="true"></canvas>
+  <canvas id="stage-canvas" aria-hidden="true"></canvas>
 
-<h2>Crashing Now</h2>
+  <div class="chaos-ribbon" id="ribbon-top" aria-hidden="true">
+    <span>⚠️ NYAN.EXE HAS TAKEN CONTROL ⚠️ POP-UP BLOCKER BYPASSED ⚠️ DO NOT RESIST THE POP-TART ⚠️ NYAN NYAN NYAN ⚠️ NYAN.EXE HAS TAKEN CONTROL ⚠️ POP-UP BLOCKER BYPASSED ⚠️ DO NOT RESIST THE POP-TART ⚠️ NYAN NYAN NYAN ⚠️</span>
+  </div>
+  <div class="chaos-ribbon" id="ribbon-bottom" aria-hidden="true">
+    <span>🌈 PRESS SPACE IN ANY POP-UP TO ESCALATE WITHOUT LOSING FOCUS 🌈 CLICK POP-UPS TO HYDRA-SPLIT 🌈 TRY CLOSING A VIRTUAL WINDOW 🌈 PRESS SPACE IN ANY POP-UP TO ESCALATE WITHOUT LOSING FOCUS 🌈</span>
+  </div>
 
+  <div id="virtual-os" aria-hidden="true"></div>
+  <div id="fake-cursors" aria-hidden="true"></div>
+  <video id="pip-video" muted playsinline autoplay></video>
+  <video id="webcam-video" muted playsinline autoplay></video>
 
-<p>Hit Ok To Crash!
-    This was made by <a href="https://www.youtube.com/@thegamer1234f">Thegamer1234f</a>   (aka Jaxfry)
-</p>
+  <button type="button" id="panic-abort" title="Instant clean abort (never dodges)">Emergency Abort (Esc)</button>
 
+  <!-- Fake Unwinnable Nyan CAPTCHA -->
+  <div id="fake-captcha" role="dialog" aria-modal="true">
+    <div class="captcha-box">
+      <div class="captcha-head">
+        <small>Select all squares with</small>
+        <strong>NYAN CAT</strong>
+        <small id="captcha-sub">Click verify once there are none left.</small>
+      </div>
+      <div class="captcha-grid" id="captcha-grid"></div>
+      <div class="captcha-foot">
+        <span id="captcha-msg">reNYANcha v9.9</span>
+        <button type="button" class="captcha-verify" id="captcha-verify">VERIFY</button>
+      </div>
+    </div>
+  </div>
 
-<p>Thank you to some random people on the internet for some of the code 😀</p>
+  <!-- Brief Fake BSOD Gag Overlay -->
+  <div id="fake-bsod" aria-hidden="true">
+    <div class="frown">:(</div>
+    <p>Your browser ran into too much Nyan Cat and needs to enter MAXIMUM WRATH.</p>
+    <p id="bsod-pct">100% complete — Deploying deep-fried Nightcore protocol...</p>
+    <code>STOP CODE: NYAN_CAT_OVERFLOW_EXCEPTION (0x0000NYAN)</code>
+  </div>
 
+  <!-- Hidden Printable Nyan Manifesto -->
+  <div id="print-receipt">
+======================================================
+     OFFICIAL CERTIFICATE OF NYAN CAT DOMINATION
+======================================================
+      +------------------+    /\_/\
+      |  *   *   *   *   | ==( o.o )==
+      |    *   *   *     |    > ^ <
+      +------------------+
 
+This certifies that the bearer intentionally unleashed
+the Wrath of Nyan Cat inside JaxFry's Browser Chaos Lab.
 
-<p class="read">Before clicking the button bellow, please enable pop-ups for the cool effect!</p>
-<button class="play-button" onclick="play()">Click me!</button>
-<script>
-  onbeforeunload = function(){localStorage.x=1};
+Machine Fingerprint: <span id="receipt-specs">Browser Sandbox</span>
+Timestamp:           <span id="receipt-time"></span>
 
-  function play() {
-    var audio = new Audio('song.mp3');
-    audio.play();
-    var text = "You will face the wrath of nyan cat!";
-    var index = 0;
-  var interval = setInterval(function() {
-    document.write(text.charAt(index));
-    index++;
-    if (index === text.length) {
-      clearInterval(interval);
-      document.write("<br>"); // add new line after finishing the text
-      setTimeout(function() {
-        var x = 0, y = 100; // starting position of the windows
-        for (var i = 0; i < text.length; i++) {
-          // create a new window for each character
-          var win = window.open('', '', 'width=100,height=100,left=' + x + ',top=' + y);
-          win.document.write(text.charAt(i));
-          x += 100; // move the next window to the right
-          if (x >= screen.width) {
-            x = 0; // reset the x position if it exceeds the screen width
-            y += 100; // move the next window to the bottom
-          }
+"You will face the wrath of Nyan Cat!"
+https://jaxfry.github.io/pages/crash/
+======================================================
+  </div>
+
+  <div id="world-wrap">
+    <main class="card" id="main-card">
+      <a href="/projects/coding/crash/" class="back-link">&larr; Back to Crash Project</a>
+      <div class="eyebrow">Browser Isolation &amp; API Chaos Lab</div>
+      <h1>Tab Stress Test</h1>
+      <p class="intro-copy">
+        Modern browsers sandbox each tab, so we rebuilt this as an opt-in browser chaos experience:
+        desktop-portal Nyan popups, always-on-top PiP, audio-reactive visuals, and a real OOM tab crasher.
+      </p>
+
+      <div class="warning">
+        <strong>Heads up:</strong> Once unleashed, tap <strong>SPACE</strong> to escalate through 5 stages of chaos
+        (or let it build) and press <strong>ESC</strong> at any time to cleanly abort everything.
+        The red button intentionally crashes this tab.
+      </div>
+
+      <div class="actions" id="launch-actions">
+        <button type="button" class="btn-unhinged" id="nyan-btn">Unleash Nyan Cat</button>
+        <button type="button" class="btn-danger" id="crash-btn">Crash This Tab</button>
+        <button type="button" class="btn-secondary" id="stop-btn" hidden>Stop Everything</button>
+      </div>
+
+      <div class="nyan-deck" id="nyan-deck" hidden>
+        <div class="key-bar">
+          <button type="button" class="key-prompt key-space" id="escalate-btn">
+            <span class="keycap">SPACE</span>
+            <span class="key-meta">
+              <strong id="escalate-title">Escalate (Lv. 1 &rarr; 2)</strong>
+              <small>Works inside pop-ups too</small>
+            </span>
+          </button>
+          <button type="button" class="key-prompt key-abort" id="esc-prompt-btn">
+            <span class="keycap">ESC</span>
+            <span class="key-meta">
+              <strong>Abort Everything</strong>
+              <small>Closes pop-ups, PiP &amp; cam</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="experience-bar">
+          <button type="button" class="btn-pip" id="pip-btn">📌 Pop Out Always-on-Top PiP</button>
+          <button type="button" class="btn-mod" id="refocus-btn">🪟 Focus / +1 Popup</button>
+          <button type="button" class="btn-mod" id="auto-btn">🔥 Auto-Escalate</button>
+        </div>
+
+        <details class="extras-drawer" id="extras-drawer">
+          <summary><span>Extra Toys &amp; Permissions</span><span>▾</span></summary>
+          <div class="deck-row">
+            <button type="button" class="btn-mod" id="webcam-btn">📷 Webcam</button>
+            <button type="button" class="btn-mod" id="cursor-btn">🖱️ Rogue Cursors</button>
+            <button type="button" class="btn-mod" id="speech-btn">🗣️ Voice</button>
+            <button type="button" class="btn-mod" id="melt-btn">🌀 Acid Melt</button>
+            <button type="button" class="btn-mod" id="captcha-btn">🤖 CAPTCHA</button>
+            <button type="button" class="btn-mod" id="terminal-btn">💻 Terminal</button>
+            <button type="button" class="btn-mod" id="hydra-btn">🐉 +Hydra</button>
+            <button type="button" class="btn-mod" id="multimon-btn">🖥️ Multi-Monitor</button>
+            <button type="button" class="btn-mod" id="fullscreen-btn">⛶ Fullscreen</button>
+            <button type="button" class="btn-mod" id="notif-btn">🔔 Alerts</button>
+            <button type="button" class="btn-mod" id="print-btn">🖨️ Receipt</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="telemetry">
+        <div>
+          <div class="stat-label">Browser</div>
+          <div class="stat-value" id="stat-browser">&mdash;</div>
+        </div>
+        <div>
+          <div class="stat-label">Pop-ups / Breakout</div>
+          <div class="stat-value" id="stat-popups">Standby</div>
+        </div>
+        <div>
+          <div class="stat-label">Chaos Level</div>
+          <div class="stat-value" id="stat-chaos">Lv. 0 (1.0x)</div>
+        </div>
+        <div>
+          <div class="stat-label">Corner Hits / RAM</div>
+          <div class="stat-value" id="stat-memory">0 hits &bull; 0 MB</div>
+        </div>
+      </div>
+
+      <p id="nyan-banner" aria-live="polite"></p>
+
+      <div class="footer-note">
+        <span>Built by <a href="/">JaxFry</a></span>
+        <span>Keys: <code>SPACE</code> Escalate &bull; <code>P</code> PiP &bull; <code>ESC</code> Abort</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- DOM Elements ---
+      var trailCanvas = document.getElementById('trail-canvas');
+      var trailCtx = trailCanvas.getContext('2d');
+      var stageCanvas = document.getElementById('stage-canvas');
+      var stageCtx = stageCanvas.getContext('2d');
+      var virtualOsEl = document.getElementById('virtual-os');
+      var fakeCursorsEl = document.getElementById('fake-cursors');
+      var mainCard = document.getElementById('main-card');
+      var pipVideo = document.getElementById('pip-video');
+      var webcamVideo = document.getElementById('webcam-video');
+      var webcamBtn = document.getElementById('webcam-btn');
+      var webcamStream = null;
+      var webcamActive = false;
+      var faviconLink = document.getElementById('dynamic-favicon');
+      var ribbonTop = document.getElementById('ribbon-top');
+      var ribbonBottom = document.getElementById('ribbon-bottom');
+      var meltTurb = document.getElementById('melt-turb');
+      var meltDisp = document.getElementById('melt-disp');
+      var fakeBsod = document.getElementById('fake-bsod');
+      var fakeCaptcha = document.getElementById('fake-captcha');
+      var captchaGrid = document.getElementById('captcha-grid');
+      var captchaVerify = document.getElementById('captcha-verify');
+      var captchaMsg = document.getElementById('captcha-msg');
+      var captchaSub = document.getElementById('captcha-sub');
+      var panicAbortBtn = document.getElementById('panic-abort');
+
+      var launchActions = document.getElementById('launch-actions');
+      var nyanBtn = document.getElementById('nyan-btn');
+      var crashBtn = document.getElementById('crash-btn');
+      var stopBtn = document.getElementById('stop-btn');
+      var nyanDeck = document.getElementById('nyan-deck');
+
+      var escalateBtn = document.getElementById('escalate-btn');
+      var escalateTitle = document.getElementById('escalate-title');
+      var escPromptBtn = document.getElementById('esc-prompt-btn');
+      var autoBtn = document.getElementById('auto-btn');
+      var extrasDrawer = document.getElementById('extras-drawer');
+      var pipBtn = document.getElementById('pip-btn');
+      var refocusBtn = document.getElementById('refocus-btn');
+      var multimonBtn = document.getElementById('multimon-btn');
+      var fullscreenBtn = document.getElementById('fullscreen-btn');
+      var cursorBtn = document.getElementById('cursor-btn');
+      var speechBtn = document.getElementById('speech-btn');
+      var meltBtn = document.getElementById('melt-btn');
+      var captchaBtn = document.getElementById('captcha-btn');
+      var terminalBtn = document.getElementById('terminal-btn');
+      var hydraBtn = document.getElementById('hydra-btn');
+      var notifBtn = document.getElementById('notif-btn');
+      var printBtn = document.getElementById('print-btn');
+
+      var banner = document.getElementById('nyan-banner');
+      var statBrowser = document.getElementById('stat-browser');
+      var statPopups = document.getElementById('stat-popups');
+      var statChaos = document.getElementById('stat-chaos');
+      var statMemory = document.getElementById('stat-memory');
+
+      var ORIGINAL_TITLE = document.title;
+      var ORIGINAL_FAVICON = faviconLink ? faviconLink.href : '/favicon.png';
+      var ORIGINAL_URL = window.location.pathname + window.location.search;
+      var CAT_IMG_URL = new URL('cat.png', window.location.href).href;
+
+      function detectBrowser() {
+        var ua = navigator.userAgent;
+        if (ua.indexOf('Edg/') !== -1) return 'Edge';
+        if (ua.indexOf('Firefox/') !== -1) return 'Firefox / Gecko';
+        if (ua.indexOf('Chrome/') !== -1) return 'Chromium';
+        if (ua.indexOf('Safari/') !== -1) return 'Safari';
+        return 'Other';
+      }
+      statBrowser.textContent = detectBrowser();
+
+      // --- Canvas Sizing ---
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      function resizeCanvases() {
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        // Keep trail buffer at 1x DPR (huge GPU fill-rate win) and cap main stage at 1.5x
+        trailCanvas.width = vw;
+        trailCanvas.height = vh;
+        trailCtx.setTransform(1, 0, 0, 1, 0, 0);
+
+        var stageDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        stageCanvas.width = Math.floor(vw * stageDpr);
+        stageCanvas.height = Math.floor(vh * stageDpr);
+        stageCtx.setTransform(stageDpr, 0, 0, stageDpr, 0, 0);
+      }
+      resizeCanvases();
+      window.addEventListener('resize', resizeCanvases);
+
+      // --- Crisp Procedural Pixel-Art Nyan Cat (Transparent, Animated, Origin-Clean!) ---
+      var RAINBOW = ['#ff0000', '#ff9900', '#ffff00', '#33ff00', '#0099ff', '#6633ff'];
+
+      function drawPixelNyan(ctx, cx, cy, scale, frame, facingLeft) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (facingLeft) ctx.scale(-1, 1);
+        var p = scale;
+        var bob = (frame % 2 === 0) ? 0 : -p * 0.6;
+        ctx.translate(-10.5 * p, -6.5 * p + bob);
+
+        function px(x, y, w, h, color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(Math.round(x * p), Math.round(y * p), Math.ceil(w * p), Math.ceil(h * p));
         }
-        // open a new window with the flying cat image
-        var catWindow = window.open("cat.png", "", "width=100,height=100,left=0,top=0");
-        // set the initial position and velocity of the cat window
-        var catX = 0, catY = 0, catVx = 5, catVy = 5;
-        // move the cat window at a fixed interval
-        setInterval(function() {
-          catX += catVx;
-          catY += catVy;
-          // check if the cat window hits a screen edge, and reverse its direction if it does
-          if (catX < 0 || catX + catWindow.innerWidth > screen.width) {
-            catVx = -catVx;
-          }
-          if (catY < 0 || catY + catWindow.innerHeight > screen.height) {
-            catVy = -catVy;
-          }
-          // move the cat window to its new position
-          catWindow.moveTo(catX, catY);
-        }, 50);
-      }, 5000); // delay the execution of the code by 5 seconds
-    }
-  }, 500);
 
-  var width = Math.floor(Math.random() * 200) + 100;
-        var height = Math.floor(Math.random() * 200) + 100;
-        var x = Math.floor(Math.random() * (window.innerWidth - width));
-        var y = Math.floor(Math.random() * (window.innerHeight - height));
-        var win = window.open("", "catPopup", "width=" + width + ", height=" + height + ", left=" + x + ", top=" + y);
+        var tailShift = frame % 2 === 0 ? 0 : 1;
+        px(0, 6 + tailShift, 3, 2, '#111');
+        px(1, 7 + tailShift, 2, 1, '#999999');
+        px(2, 7, 2, 2, '#111');
+        px(2, 7.2, 2, 1.2, '#999999');
 
-        // Add an image of a cat to the window
-        win.document.write("<html><head><title>Cat Popup</title></head><body style='margin: 0; padding: 0;'><img src='cat.png' style='position: absolute; top: 0; left: 0;'></body></html>");
+        var stride = frame % 2 === 0 ? 0 : 1;
+        px(4 + stride, 11, 2, 2, '#111');
+        px(4.3 + stride, 11.2, 1.3, 1.2, '#999999');
+        px(8 + stride, 11, 2, 2, '#111');
+        px(8.3 + stride, 11.2, 1.3, 1.2, '#999999');
+        px(13 - stride, 11, 2, 2, '#111');
+        px(13.3 - stride, 11.2, 1.3, 1.2, '#999999');
+        px(16 - stride, 11, 2, 2, '#111');
+        px(16.3 - stride, 11.2, 1.3, 1.2, '#999999');
 
-        // Move the window randomly every 500ms
-        setInterval(function() {
-          x = Math.floor(Math.random() * (window.innerWidth - width));
-          y = Math.floor(Math.random() * (window.innerHeight - height));
-          win.moveTo(x, y);
-        }, 200);
-        function crashAfterCat() {
-          setTimeout(function(){
-      while(1)location.reload(1)
-    }, 1000)
+        px(4, 1, 11, 10, '#111');
+        px(3, 2, 13, 8, '#111');
+        px(4, 2, 11, 8, '#f7c873');
+        px(5, 3, 9, 6, '#ff99cc');
+        px(6, 4, 1, 1, '#ff2e88');
+        px(9, 3.5, 1, 1, '#ff2e88');
+        px(11, 5, 1, 1, '#ff2e88');
+        px(7, 7, 1, 1, '#ff2e88');
+        px(10, 7.5, 1, 1, '#ff2e88');
+        px(12, 3.5, 1, 1, '#ff2e88');
+
+        var headBob = (frame % 4 < 2) ? 0 : 0.4;
+        var hx = 12, hy = 3 + headBob;
+        // Ears
+        px(hx + 1, hy - 2, 2, 3, '#111');
+        px(hx + 6, hy - 2, 2, 3, '#111');
+        // Head outline
+        px(hx, hy, 9, 7, '#111');
+        px(hx + 1, hy - 1, 7, 8, '#111');
+        px(hx + 1.4, hy - 1.3, 1.2, 1.6, '#999999');
+        px(hx + 6.4, hy - 1.3, 1.2, 1.6, '#999999');
+
+        if (webcamActive && webcamVideo && webcamVideo.readyState >= 2 && webcamVideo.videoWidth > 0) {
+          // Put the user's live mirrored webcam face inside Nyan Cat's head!
+          var vwCam = webcamVideo.videoWidth;
+          var vhCam = webcamVideo.videoHeight;
+          var crop = Math.min(vwCam, vhCam);
+          var sx = (vwCam - crop) * 0.5;
+          var sy = (vhCam - crop) * 0.5;
+          var dx = (hx + 0.6) * p;
+          var dy = (hy - 0.2) * p;
+          var dw = 7.8 * p;
+          var dh = 6.6 * p;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(dx, dy, dw, dh);
+          ctx.clip();
+          ctx.translate(dx + dw, dy);
+          ctx.scale(-1, 1);
+          ctx.drawImage(webcamVideo, sx, sy, crop, crop, 0, 0, dw, dh);
+          ctx.restore();
+          // Cute rosy pixel cheeks on top of webcam face
+          px(hx + 0.9, hy + 4.0, 1.3, 1.1, 'rgba(255, 127, 163, 0.85)');
+          px(hx + 6.8, hy + 4.0, 1.3, 1.1, 'rgba(255, 127, 163, 0.85)');
+        } else {
+          px(hx + 1, hy, 7, 6, '#999999');
+          px(hx + 2, hy + 2, 1.5, 1.5, '#111');
+          px(hx + 2, hy + 2, 0.7, 0.7, '#ffffff');
+          px(hx + 6, hy + 2, 1.5, 1.5, '#111');
+          px(hx + 6, hy + 2, 0.7, 0.7, '#ffffff');
+          px(hx + 1, hy + 3.8, 1.3, 1.1, '#ff7fa3');
+          px(hx + 6.7, hy + 3.8, 1.3, 1.1, '#ff7fa3');
+          px(hx + 4.2, hy + 3, 0.9, 0.8, '#111');
+          px(hx + 3, hy + 4.3, 3.2, 0.8, '#111');
         }
-        var catCrash = 1;
-    setTimeout(function(){
-    catCrash + 1;
-    }, 217000)
-    
-    if(catCrash == 2){
-      crashAfterCat();
-    }
 
-  }
-
-
-  if(navigator.userAgent.indexOf("Chrome") != -1 ){
-    // Code to run in Chrome browser
-    console.log("This code is running in Chrome or a chrome based browser. This was to easy to make crash..");
-    // Code to crash Chrome
-
-      if(confirm("You are using Chrome! Do you REALLY want me to crash your browser? Click cancel if you want to see some other cool stuff!")){
-          setTimeout(function(){
-      while(1)location.reload(1)
-    }, 1000)
-  }
-
-  }
-
-
-  else if(navigator.userAgent.indexOf("Firefox") != -1 ){
-    // Code to run in Firefox browser
-    console.log("This code is running in Firefox.");
-    // Code to crash Firefox
-    if(confirm("You are using Firefox! Do you REALLY want me to crash your browser? This one may not work 100% of the time and may take a while to crash your browser.")){
-    document.write("Wow! You are using Firefox! This was a hard one to make crash!");
-    for (var i = 0; i < 10000000000000 ; i++) {
-    window.location.href='mailto:jaxfry999@gmail.com';
-    document.write("Hope that worked!");
-    }
-    }
-  }
-
-  else if(navigator.userAgent.indexOf("Safari") != -1){
-    // Code to run in Safari browser
-    console.log("This code is running in Safari.");
-    // Code to crash Safari
-    if(confirm("You are using Safari! Do you REALLY want me to crash your browser?")){
-    window.onload=()=>location.hash="M"+"\u0001".repeat(2**25)+"m";
-    }
-  }
-  else if(navigator.userAgent.indexOf("MSIE") != -1 ){
-    // Code to run in Internet Explorer browser
-    console.log("This code is running in Internet Explorer.");
-      // Code to crash Internet Explorer
-      if(confirm("You are using Internet Explorer! This does not work. Sorry.")){
+        ctx.restore();
       }
 
-  }
-  else if(navigator.userAgent.indexOf("Edg") != -1 ){
-    // Code to run in Microsoft Edge browser
-    console.log("This code is running in Microsoft Edge.");
-      // Code to crash Microsoft Edge
-      if(confirm("You are using Microsoft Edge! Do you REALLY want me to crash your browser?")){
-  var foo = "Change or cancel my flight booking";
-  var match = "a";
-  foo.replace(new RegExp(match + "(?!([^<]+)?>)", 'gu'), '<span class="text-highlight">${match}</span>');
+      var NYAN_CURSOR_SVG = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+        '<rect x="0" y="9" width="11" height="2" fill="#ff0000"/>' +
+        '<rect x="0" y="11" width="11" height="2" fill="#ff9900"/>' +
+        '<rect x="0" y="13" width="11" height="2" fill="#ffff00"/>' +
+        '<rect x="0" y="15" width="11" height="2" fill="#33ff00"/>' +
+        '<rect x="0" y="17" width="11" height="2" fill="#0099ff"/>' +
+        '<rect x="0" y="19" width="11" height="2" fill="#6633ff"/>' +
+        '<rect x="9" y="8" width="14" height="14" rx="2" fill="#f7c873" stroke="#111" stroke-width="2"/>' +
+        '<rect x="11" y="10" width="10" height="10" fill="#ff99cc"/>' +
+        '<circle cx="13" cy="12" r="1" fill="#ff2e88"/><circle cx="18" cy="17" r="1" fill="#ff2e88"/>' +
+        '<rect x="19" y="11" width="11" height="9" rx="2" fill="#999" stroke="#111" stroke-width="1.8"/>' +
+        '<circle cx="22.5" cy="15" r="1.1" fill="#111"/><circle cx="27" cy="15" r="1.1" fill="#111"/>' +
+        '<rect x="20.5" y="17" width="1.8" height="1.2" fill="#ff7fa3"/>' +
+        '<rect x="27.5" y="17" width="1.8" height="1.2" fill="#ff7fa3"/>' +
+        '</svg>'
+      );
+
+      var FAKE_ARROW_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M4 2 L4 19 L8.5 14.8 L11.8 21.5 L14.4 20.2 L11.1 13.6 L17.5 13.6 Z" fill="#fff" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+      // --- State ---
+      var nyanRunning = false;
+      var chaosLevel = 0;
+      var CHAOS_SPEEDS = [1.0, 1.0, 1.1, 1.2, 1.32, 1.48];
+      var CHAOS_LABELS = ['Idle', 'Lv. 1 Awakened', 'Lv. 2 Swarm', 'Lv. 3 Overdrive', 'Lv. 4 Nightcore', 'Lv. 5 WRATH'];
+
+      var audio = null;
+      var cloneAudios = [];
+      var audioCtx = null;
+      var audioSource = null;
+      var analyser = null;
+      var bassFilter = null;
+      var waveShaper = null;
+      var panner = null;
+      var compressor = null;
+      var masterGain = null;
+      var freqData = null;
+      var webAudioConnected = false;
+
+      var cats = [];
+      var stars = [];
+      var matrixCols = [];
+      var particles = [];
+      var virtualWindows = [];
+      var popups = [];
+      var pendingPopupQueue = [];
+      var popupMode = 'standby';
+      var popupIdCounter = 1;
+      var broadcastChannel = null;
+
+      // Multi-monitor bounding box (defaults to current screen, upgrades via getScreenDetails!)
+      var deskBounds = { minX: 0, minY: 0, maxX: screen.availWidth, maxY: screen.availHeight, screens: 1 };
+
+      var animFrame = null;
+      var typeTimer = null;
+      var faviconTimer = null;
+      var titleTimer = null;
+      var urlTimer = null;
+      var urlAnimDisabled = false;
+      var broadcastTimer = null;
+      var autoEscalateTimer = null;
+      var speechTimer = null;
+      var notifTimer = null;
+
+      var speechEnabled = false;
+      var meltEnabled = false;
+      var notifEnabled = false;
+      var bsodShown = false;
+      var stopDodges = 0;
+      var cornerHits = 0;
+      var backTrapArmed = false;
+
+      // Pointer Lock Fake Cursor Swarm
+      var pointerLockActive = false;
+      var fakeCursors = [];
+      var virtualMouseX = vw / 2;
+      var virtualMouseY = vh / 2;
+
+      // Picture-in-Picture State
+      var pipDocWindow = null;
+      var pipDocCanvas = null;
+      var pipDocCtx = null;
+      var pipCanvas = document.createElement('canvas');
+      pipCanvas.width = 480;
+      pipCanvas.height = 270;
+      var pipCtx = pipCanvas.getContext('2d');
+      var pipStreamStarted = false;
+      var pipActive = false;
+
+      // Favicon Canvas
+      var favCanvas = document.createElement('canvas');
+      favCanvas.width = 64;
+      favCanvas.height = 64;
+      var favCtx = favCanvas.getContext('2d');
+
+      var beatEnergy = 0;
+      var lastBeatHit = 0;
+      var lastVibrate = 0;
+      var nyanFrame = 0;
+      var globalTick = 0;
+      var mouseX = -999;
+      var mouseY = -999;
+      var leadScreenX = 240;
+      var leadScreenY = 240;
+
+      // Hardware fingerprint cache for Roast Terminal & Print Receipt
+      var hwProfile = {
+        cores: navigator.hardwareConcurrency || '?',
+        mem: navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'Sandboxed',
+        gpu: 'Unknown GPU',
+        battery: 'Scanning...',
+        screen: screen.width + 'x' + screen.height + ' @' + (window.devicePixelRatio || 1) + 'x',
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Earth'
+      };
+      (function probeHardware() {
+        try {
+          var glCanvas = document.createElement('canvas');
+          var gl = glCanvas.getContext('webgl') || glCanvas.getContext('experimental-webgl');
+          if (gl) {
+            var ext = gl.getExtension('WEBGL_debug_renderer_info');
+            if (ext) {
+              hwProfile.gpu = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || hwProfile.gpu;
+            }
+          }
+        } catch (_) {}
+        if (navigator.getBattery) {
+          navigator.getBattery().then(function (b) {
+            hwProfile.battery = Math.round(b.level * 100) + '% (' + (b.charging ? 'CHARGING' : 'DRAINING') + ')';
+          }).catch(function () {});
+        }
+      })();
+
+      // Initialize Starfield + Matrix Rain
+      function initStars() {
+        stars = [];
+        for (var i = 0; i < 72; i++) {
+          stars.push({
+            x: Math.random() * vw,
+            y: Math.random() * vh,
+            z: 0.4 + Math.random() * 1.9,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+        matrixCols = [];
+        var cols = Math.floor(vw / 32);
+        for (var c = 0; c < cols; c++) {
+          matrixCols.push(Math.random() * vh);
+        }
       }
-  }
-  else{
-    // Code to run for other browsers
-    console.log("This code is running in a different browser.");
-    document.write("This code is running in a different browser. I might add support for other browsers later.");
-  }
-  
-  window.addEventListener('beforeunload', function (e) {
-    // Cancel the event
-    e.preventDefault();
-    // Chrome requires returnValue to be set
-    e.returnValue = '';
-    
-});
+      initStars();
 
-</script>
+      // --- Web Audio Engine: FFT + Bass Boost + WaveShaper Deep-Fry + Stereo Pan + Layered Clones! ---
+      function makeDistortionCurve(amount) {
+        var n = 256;
+        var curve = new Float32Array(n);
+        for (var i = 0; i < n; i++) {
+          var x = (i * 2) / n - 1;
+          curve[i] = amount <= 0 ? x : ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      }
 
+      function ensureAudio() {
+        if (!audio) {
+          audio = new Audio('song.mp3');
+          audio.loop = true;
+        }
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx && !audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
 
+          if (audioCtx && !webAudioConnected) {
+            audioSource = audioCtx.createMediaElementSource(audio);
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.7;
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+
+            bassFilter = audioCtx.createBiquadFilter();
+            bassFilter.type = 'lowshelf';
+            bassFilter.frequency.value = 180;
+            bassFilter.gain.value = 0;
+
+            waveShaper = audioCtx.createWaveShaper();
+            waveShaper.curve = makeDistortionCurve(0);
+            waveShaper.oversample = '2x';
+
+            compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -16;
+            compressor.ratio.value = 8;
+
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.75;
+
+            if (typeof audioCtx.createStereoPanner === 'function') {
+              panner = audioCtx.createStereoPanner();
+              audioSource.connect(bassFilter);
+              bassFilter.connect(waveShaper);
+              waveShaper.connect(analyser);
+              analyser.connect(panner);
+              panner.connect(compressor);
+              compressor.connect(masterGain);
+              masterGain.connect(audioCtx.destination);
+            } else {
+              audioSource.connect(bassFilter);
+              bassFilter.connect(waveShaper);
+              waveShaper.connect(analyser);
+              analyser.connect(compressor);
+              compressor.connect(masterGain);
+              masterGain.connect(audioCtx.destination);
+            }
+            webAudioConnected = true;
+          }
+        } catch (_) {
+          webAudioConnected = false;
+        }
+        applyAudioChaos();
+        audio.play().catch(function () {});
+      }
+
+      function applyAudioChaos() {
+        if (!audio) return;
+        var speed = CHAOS_SPEEDS[Math.min(chaosLevel, CHAOS_SPEEDS.length - 1)] || 1.0;
+        try {
+          audio.playbackRate = speed;
+          if ('preservesPitch' in audio) audio.preservesPitch = false;
+          if ('mozPreservesPitch' in audio) audio.mozPreservesPitch = false;
+          if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = false;
+        } catch (_) {}
+
+        if (bassFilter && waveShaper && masterGain) {
+          if (chaosLevel <= 2) {
+            bassFilter.gain.value = 2;
+            waveShaper.curve = makeDistortionCurve(0);
+            masterGain.gain.value = 0.78;
+          } else if (chaosLevel === 3) {
+            bassFilter.gain.value = 10;
+            waveShaper.curve = makeDistortionCurve(6);
+            masterGain.gain.value = 0.72;
+          } else if (chaosLevel === 4) {
+            bassFilter.gain.value = 14;
+            waveShaper.curve = makeDistortionCurve(14);
+            masterGain.gain.value = 0.68;
+          } else {
+            // Level 5: Hilariously deep-fried bass boost (safely compressed!)
+            bassFilter.gain.value = 18;
+            waveShaper.curve = makeDistortionCurve(32);
+            masterGain.gain.value = 0.62;
+          }
+        }
+
+        // At Lv. 4+, layer a slightly desynced echo clone of Nyan Cat!
+        var targetClones = chaosLevel >= 5 ? 2 : (chaosLevel >= 4 ? 1 : 0);
+        while (cloneAudios.length < targetClones) {
+          var c = new Audio('song.mp3');
+          c.loop = true;
+          c.volume = 0.28;
+          try {
+            c.playbackRate = speed * (cloneAudios.length === 0 ? 1.03 : 0.96);
+            if ('preservesPitch' in c) c.preservesPitch = false;
+          } catch (_) {}
+          c.play().catch(function () {});
+          cloneAudios.push(c);
+        }
+        cloneAudios.forEach(function (c, i) {
+          try { c.playbackRate = speed * (i === 0 ? 1.03 : 0.96); } catch (_) {}
+        });
+      }
+
+      function playSynthSfx() {
+        // Silenced to keep Nyan Cat's audio clean without oscillator click/buzz artifacts.
+      }
+
+      function sampleBeat() {
+        if (analyser && freqData) {
+          analyser.getByteFrequencyData(freqData);
+          var bassSum = 0;
+          for (var i = 0; i < 12; i++) bassSum += freqData[i];
+          var normalized = bassSum / (12 * 255);
+          beatEnergy = beatEnergy * 0.62 + normalized * 0.38;
+          return normalized;
+        }
+        var bpmPhase = ((performance.now() * (CHAOS_SPEEDS[chaosLevel] || 1)) % 422) / 422;
+        var synth = Math.pow(Math.max(0, 1 - bpmPhase * 2.2), 2) * 0.85;
+        beatEnergy = synth;
+        return synth;
+      }
+
+      // --- Web Speech API Chaos Announcer ---
+      var SPEECH_LINES = [
+        'You will face the wrath of Nyan Cat!',
+        'Pop up blocker detected. Deploying countermeasures.',
+        'Warning. Pop tart levels are critically high.',
+        'Nyan nyan nyan nyan nyan nyan nyan!',
+        'Do not try to close the windows. They multiply.',
+        'All your CPU cores now belong to Nyan Cat.',
+        'Nice try clicking that button. Nyan Cat is in control.'
+      ];
+      var speechIdx = 0;
+
+      function speakUnhinged(customLine) {
+        if (!('speechSynthesis' in window)) return;
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) return;
+        try {
+          var line = customLine || SPEECH_LINES[speechIdx++ % SPEECH_LINES.length];
+          var u = new SpeechSynthesisUtterance(line);
+          u.rate = 1.1 + Math.random() * 0.35;
+          u.pitch = 0.8 + Math.random() * 0.6;
+          u.volume = 0.85;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      function toggleSpeechChaos(forceOn) {
+        speechEnabled = typeof forceOn === 'boolean' ? forceOn : !speechEnabled;
+        speechBtn.classList.toggle('active', speechEnabled);
+        if (speechTimer) { clearInterval(speechTimer); speechTimer = null; }
+        if (speechEnabled) {
+          speakUnhinged('You will face the wrath of Nyan Cat!');
+          speechTimer = setInterval(function () {
+            if (!nyanRunning || !speechEnabled) return;
+            speakUnhinged();
+          }, 4800);
+        } else {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      }
+
+      // --- Gamepad Rumble on Bass Drops ---
+      function rumbleGamepads() {
+        if (!navigator.getGamepads) return;
+        try {
+          var pads = navigator.getGamepads();
+          for (var i = 0; i < pads.length; i++) {
+            var p = pads[i];
+            if (p && p.vibrationActuator && p.vibrationActuator.playEffect) {
+              p.vibrationActuator.playEffect('dual-rumble', {
+                duration: 90,
+                strongMagnitude: Math.min(1, 0.3 + chaosLevel * 0.14),
+                weakMagnitude: 0.7
+              }).catch(function () {});
+            }
+          }
+        } catch (_) {}
+      }
+
+      // --- OS Media Session / Now Playing ---
+      function activateMediaSession() {
+        if (!('mediaSession' in navigator)) return;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: 'THE WRATH OF NYAN CAT',
+            artist: 'NYAN.EXE • ' + CHAOS_LABELS[chaosLevel],
+            album: 'JaxFry Browser Chaos Lab',
+            artwork: [{ src: CAT_IMG_URL, sizes: '192x192', type: 'image/png' }]
+          });
+          navigator.mediaSession.setActionHandler('play', function () { if (audio) audio.play().catch(function () {}); });
+          navigator.mediaSession.setActionHandler('pause', function () { if (audio) audio.pause(); });
+          navigator.mediaSession.setActionHandler('nexttrack', function () { escalateChaos(); });
+        } catch (_) {}
+      }
+
+      // --- Browser Chrome Hijack: Favicon + Marquee Title + Safe URL Bar + Console + Back-Button Trap + Clipboard ---
+      function startChromeTakeover() {
+        var fStep = 0;
+        if (faviconTimer) clearInterval(faviconTimer);
+        faviconTimer = setInterval(function () {
+          fStep++;
+          favCtx.fillStyle = '#031936';
+          favCtx.fillRect(0, 0, 64, 64);
+          var waveOff = (fStep % 2 === 0) ? 0 : 4;
+          for (var s = 0; s < RAINBOW.length; s++) {
+            favCtx.fillStyle = RAINBOW[s];
+            favCtx.fillRect(0, 12 + s * 6 + (s % 2 === 0 ? waveOff * 0.5 : -waveOff * 0.5), 34, 6);
+          }
+          drawPixelNyan(favCtx, 38, 32, 2.3, fStep, false);
+          try { if (faviconLink) faviconLink.href = favCanvas.toDataURL('image/png'); } catch (_) {}
+        }, 160);
+
+        var marquee = '🌈🌈🌈🐱 NYAN.EXE OVERLOAD ⚠️ NO ESCAPE ✨ NYAN NYAN NYAN 🚀 ';
+        var tOffset = 0;
+        if (titleTimer) clearInterval(titleTimer);
+        titleTimer = setInterval(function () {
+          var chars = Array.from(marquee);
+          tOffset = (tOffset + 1) % chars.length;
+          document.title = chars.slice(tOffset).concat(chars.slice(0, tOffset)).join('').slice(0, 28);
+        }, 170);
+
+        var urlFrames = ['✨🌈🐱', '🌈🌈🐱✨', '🌈🌈🌈🐱', '⚠️NYAN🌈🐱', '🚀🌈🌈🌈🐱', 'NO_ESCAPE🌈🐱'];
+        var uIdx = 0;
+        urlAnimDisabled = false;
+        if (urlTimer) clearInterval(urlTimer);
+        urlTimer = setInterval(function () {
+          if (urlAnimDisabled) return;
+          uIdx = (uIdx + 1) % urlFrames.length;
+          try { history.replaceState({ nyanTrap: true }, '', ORIGINAL_URL + '#' + urlFrames[uIdx]); }
+          catch (_) { urlAnimDisabled = true; }
+        }, 420);
+
+        // Arm History Back-Button Trap
+        if (!backTrapArmed) {
+          backTrapArmed = true;
+          try {
+            for (var h = 0; h < 6; h++) {
+              history.pushState({ nyanTrap: true, step: h }, '', ORIGINAL_URL + '#nyan-lock-' + h);
+            }
+          } catch (_) {}
+        }
+
+        document.body.style.cursor = 'url("' + NYAN_CURSOR_SVG + '") 16 16, auto';
+
+        try {
+          console.log(
+            '%c  🌈🌈🌈  %c  NYAN.EXE UNHINGED MODE  %c  🐱⚡  ',
+            'background:#ff0055;color:#fff;font-weight:900;font-size:16px;padding:6px;',
+            'background:linear-gradient(90deg,#ff9900,#ffd500,#22c55e,#38bdf8,#a855f7);color:#111;font-weight:900;font-size:16px;padding:6px 12px;',
+            'background:#031936;color:#ffd500;font-weight:900;font-size:16px;padding:6px;'
+          );
+        } catch (_) {}
+      }
+
+      window.addEventListener('popstate', function () {
+        if (!nyanRunning) return;
+        try { history.pushState({ nyanTrap: true }, '', ORIGINAL_URL + '#NO-ESCAPE-NYAN'); } catch (_) {}
+        banner.textContent = 'Nice try hitting Back! Nyan Cat locked your history stack. Press ESC to abort.';
+        playSynthSfx('airhorn');
+        spawnVirtualWindow({ title: 'BACK_BUTTON_DENIED.EXE', caption: 'Nice try pressing Back!' });
+        if (speechEnabled) speakUnhinged('Nice try pressing the back button. There is no escape.');
+      });
+
+      window.addEventListener('beforeunload', function (e) {
+        if (!nyanRunning) return;
+        e.preventDefault();
+        e.returnValue = '';
+      });
+
+      document.addEventListener('copy', function (e) {
+        if (!nyanRunning) return;
+        if (e.clipboardData) {
+          e.preventDefault();
+          e.clipboardData.setData('text/plain', '~=[,,_,,]:3  YOU WILL FACE THE WRATH OF NYAN CAT!  🌈🌈🌈');
+          banner.textContent = 'Clipboard hijacked! Paste anywhere to see what Nyan Cat left for you.';
+        }
+      });
+
+      function stopChromeTakeover() {
+        if (faviconTimer) { clearInterval(faviconTimer); faviconTimer = null; }
+        if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
+        if (urlTimer) { clearInterval(urlTimer); urlTimer = null; }
+        document.title = ORIGINAL_TITLE;
+        if (faviconLink) faviconLink.href = ORIGINAL_FAVICON;
+        document.body.style.cursor = '';
+        backTrapArmed = false;
+        try { history.replaceState(null, '', ORIGINAL_URL); } catch (_) {}
+      }
+
+      // --- Pointer Lock: 18 Rogue Fake OS Cursors Swarm ---
+      function initFakeCursors() {
+        fakeCursorsEl.innerHTML = '';
+        fakeCursors = [];
+        var modes = [
+          { mode: 'inverted' },
+          { mode: 'flipX' },
+          { mode: 'flipY' },
+          { mode: 'rotate', rot: Math.PI * 0.25 },
+          { mode: 'rotate', rot: Math.PI * 0.5 },
+          { mode: 'rotate', rot: Math.PI * 1.5 }
+        ];
+        for (var o = 0; o < 6; o++) {
+          modes.push({
+            mode: 'orbit',
+            angle: (o / 6) * Math.PI * 2,
+            radius: 58 + (o % 3) * 44,
+            dir: o % 2 === 0 ? 1 : -1,
+            speed: 0.045 + (o % 3) * 0.02
+          });
+        }
+        for (var d = 0; d < 6; d++) {
+          modes.push({
+            mode: 'drunk',
+            stiffness: 0.035 + d * 0.012,
+            damping: 0.82 + (d % 3) * 0.03,
+            offsetAngle: (d / 6) * Math.PI * 2,
+            offsetDist: 32 + d * 18,
+            wobbleFreq: 0.004 + d * 0.0013
+          });
+        }
+
+        for (var i = 0; i < modes.length; i++) {
+          var cfg = modes[i];
+          var div = document.createElement('div');
+          div.className = 'fake-cursor';
+          div.innerHTML = FAKE_ARROW_SVG;
+          if (i > 0) {
+            div.style.filter = 'hue-rotate(' + (i * 20) + 'deg) drop-shadow(0 0 6px ' + RAINBOW[i % RAINBOW.length] + ')';
+          }
+          fakeCursorsEl.appendChild(div);
+          fakeCursors.push({
+            el: div,
+            x: virtualMouseX,
+            y: virtualMouseY,
+            vx: 0,
+            vy: 0,
+            heading: 0,
+            mode: cfg.mode,
+            rot: cfg.rot || 0,
+            angle: cfg.angle || 0,
+            radius: cfg.radius || 70,
+            dir: cfg.dir || 1,
+            speed: cfg.speed || 0.05,
+            stiffness: cfg.stiffness || 0.06,
+            damping: cfg.damping || 0.85,
+            offsetAngle: cfg.offsetAngle || 0,
+            offsetDist: cfg.offsetDist || 40,
+            wobbleFreq: cfg.wobbleFreq || 0.005
+          });
+        }
+      }
+
+      function togglePointerLockChaos(e) {
+        if (document.pointerLockElement) {
+          document.exitPointerLock();
+          return;
+        }
+        try {
+          // Start from the user's real cursor position rather than snapping to center
+          if (e && typeof e.clientX === 'number' && e.clientX > 0) {
+            virtualMouseX = e.clientX;
+            virtualMouseY = e.clientY;
+          } else if (mouseX > 0 && mouseY > 0) {
+            virtualMouseX = mouseX;
+            virtualMouseY = mouseY;
+          } else {
+            virtualMouseX = vw / 2;
+            virtualMouseY = vh / 2;
+          }
+          initFakeCursors();
+          if (document.body.requestPointerLock) {
+            document.body.requestPointerLock();
+          }
+        } catch (_) {
+          banner.textContent = 'Pointer Lock unavailable here.';
+        }
+      }
+
+      document.addEventListener('pointerlockchange', function () {
+        pointerLockActive = Boolean(document.pointerLockElement);
+        fakeCursorsEl.style.display = pointerLockActive ? 'block' : 'none';
+        cursorBtn.classList.toggle('active', pointerLockActive);
+        if (pointerLockActive) {
+          banner.textContent = 'Pointer Lock active! 18 rogue cursors (inverted, mirrored, 90°/180°/270° rotated, orbiting & spring-swarm) hijacked your mouse. Press ESC to free!';
+        }
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!pointerLockActive) return;
+        // Guard against macOS/Chromium Pointer Lock entry spike deltas
+        if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return;
+        virtualMouseX = Math.max(0, Math.min(vw, virtualMouseX + e.movementX));
+        virtualMouseY = Math.max(0, Math.min(vh, virtualMouseY + e.movementY));
+        mouseX = virtualMouseX;
+        mouseY = virtualMouseY;
+      });
+
+      // --- Acid Melt SVG Filter + 3D Spin ---
+      function toggleMelt(forceOn) {
+        meltEnabled = typeof forceOn === 'boolean' ? forceOn : !meltEnabled;
+        document.body.classList.toggle('melt-active', meltEnabled);
+        document.body.classList.toggle('acid-active', meltEnabled && chaosLevel >= 4);
+        meltBtn.classList.toggle('active', meltEnabled);
+      }
+
+      // --- Fake Unwinnable Nyan CAPTCHA ---
+      var captchaAttempts = 0;
+      function openFakeCaptcha() {
+        captchaAttempts = 0;
+        captchaGrid.innerHTML = '';
+        captchaMsg.textContent = 'reNYANcha v9.9';
+        captchaSub.textContent = 'Click verify once there are none left.';
+        for (var i = 0; i < 9; i++) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'captcha-cell';
+          btn.innerHTML = '<img src="cat.png" alt="Nyan">';
+          btn.addEventListener('click', function () {
+            this.classList.toggle('picked');
+            playSynthSfx('boing');
+          });
+          captchaGrid.appendChild(btn);
+        }
+        fakeCaptcha.style.display = 'flex';
+      }
+
+      captchaVerify.addEventListener('click', function () {
+        captchaAttempts++;
+        playSynthSfx('airhorn');
+        if (captchaAttempts < 2) {
+          captchaMsg.textContent = 'FAILED: Too many cats left!';
+          captchaSub.textContent = 'Please try again (they are multiplying).';
+          var cells = captchaGrid.querySelectorAll('.captcha-cell');
+          cells.forEach(function (c) { c.classList.remove('picked'); });
+          spawnVirtualWindow({ title: 'CAPTCHA_FAILED.EXE', caption: 'Bot detected: NOT ENOUGH NYAN' });
+        } else {
+          fakeCaptcha.style.display = 'none';
+          banner.textContent = 'CAPTCHA VERIFIED: You are officially Nyan Cat. Deploying reward windows!';
+          for (var k = 0; k < 3; k++) spawnVirtualWindow({ caption: 'VERIFIED NYAN HUMAN' });
+          if (speechEnabled) speakUnhinged('Captcha verified. You are now Nyan Cat.');
+        }
+      });
+
+      // --- Hardware Roast Hacker Terminal (Virtual OS Window) ---
+      function spawnHardwareRoastTerminal() {
+        var existing = virtualWindows.find(function (w) { return w.isTerminal; });
+        if (existing) {
+          existing.el.style.zIndex = '40';
+          return;
+        }
+        var w = 320, h = 230;
+        var x = Math.max(16, vw - w - 28);
+        var y = 64;
+
+        var el = document.createElement('div');
+        el.className = 'vos-win term-win';
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+
+        var tb = document.createElement('div');
+        tb.className = 'vos-titlebar';
+        tb.innerHTML = '<span class="vos-title">root@nyan-os:~# ./pwn_browser.sh</span><div class="vos-btns"><button type="button" class="vos-btn">×</button></div>';
+
+        var body = document.createElement('div');
+        body.className = 'term-body';
+        el.appendChild(tb);
+        el.appendChild(body);
+        virtualOsEl.appendChild(el);
+
+        var lines = [
+          '> CONNECTING TO LOCAL SANDBOX...',
+          '> BROWSER: ' + detectBrowser(),
+          '> CPU CORES: ' + hwProfile.cores + ' -> ALLOCATING 100% TO NYAN',
+          '> GPU: ' + hwProfile.gpu.slice(0, 38),
+          '> MEMORY: ' + hwProfile.mem + ' | DISPLAY: ' + hwProfile.screen,
+          '> BATTERY: ' + hwProfile.battery,
+          '> TIMEZONE: ' + hwProfile.tz,
+          '> POPUP MODE: ' + popupMode.toUpperCase(),
+          '> STATUS: RESISTANCE IS FUTILE 🐱🌈'
+        ];
+        var li = 0;
+        var tInt = setInterval(function () {
+          if (!nyanRunning || li >= lines.length) { clearInterval(tInt); return; }
+          body.textContent += (li > 0 ? '\n' : '') + lines[li++];
+          body.scrollTop = body.scrollHeight;
+        }, 260);
+
+        var vwin = {
+          el: el, title: 'NYAN_TERMINAL', isTerminal: true,
+          x: x, y: y, w: w, h: h, vx: -1.4, vy: 1.1,
+          dragging: false, dragOffX: 0, dragOffY: 0, lastGhost: 0
+        };
+        el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+
+        var closeBtn = tb.querySelector('.vos-btn');
+        tb.addEventListener('pointerdown', function (e) {
+          if (e.target === closeBtn) return;
+          vwin.dragging = true;
+          vwin.dragOffX = e.clientX - vwin.x;
+          vwin.dragOffY = e.clientY - vwin.y;
+          tb.setPointerCapture(e.pointerId);
+        });
+        tb.addEventListener('pointermove', function (e) {
+          if (!vwin.dragging) return;
+          vwin.x = e.clientX - vwin.dragOffX;
+          vwin.y = e.clientY - vwin.dragOffY;
+          stampXpGhost(vwin);
+        });
+        tb.addEventListener('pointerup', function () { vwin.dragging = false; });
+        closeBtn.addEventListener('click', function () {
+          clearInterval(tInt);
+          el.remove();
+          virtualWindows = virtualWindows.filter(function (i) { return i !== vwin; });
+          playSynthSfx('airhorn');
+          spawnVirtualWindow({ title: 'ACCESS_DENIED.EXE', caption: 'You cannot close root@nyan!' });
+          spawnVirtualWindow({ title: 'TERMINAL_HYDRA.EXE', caption: 'Spawning replacement...' });
+        });
+
+        virtualWindows.push(vwin);
+      }
+
+      // --- Webcam Nyan-ify (Live Face-in-Nyan-Cat + Surveillance Window!) ---
+      function spawnWebcamSurveillanceWindow() {
+        var existing = virtualWindows.find(function (w) { return w.isWebcam; });
+        if (existing) { existing.el.style.zIndex = '45'; return; }
+        var w = 264, h = 212;
+        var x = 28;
+        var y = 72;
+
+        var el = document.createElement('div');
+        el.className = 'vos-win';
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+
+        var tb = document.createElement('div');
+        tb.className = 'vos-titlebar';
+        tb.innerHTML = '<span class="vos-title">WEBCAM_SURVEILLANCE.EXE</span><div class="vos-btns"><button type="button" class="vos-btn">×</button></div>';
+
+        var body = document.createElement('div');
+        body.className = 'vos-body';
+        body.style.padding = '4px';
+
+        var wrap = document.createElement('div');
+        wrap.className = 'cam-wrap';
+        var vid = document.createElement('video');
+        vid.autoplay = true;
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.srcObject = webcamStream;
+        vid.play().catch(function () {});
+
+        var hud = document.createElement('div');
+        hud.className = 'cam-hud';
+        hud.innerHTML = '<span class="cam-rec">● REC  NYAN_CAM_01</span><span>NYANIFICATION: 100% 🐱🌈</span>';
+
+        wrap.appendChild(vid);
+        wrap.appendChild(hud);
+        body.appendChild(wrap);
+        el.appendChild(tb);
+        el.appendChild(body);
+        virtualOsEl.appendChild(el);
+
+        var vwin = {
+          el: el, title: 'WEBCAM_SURVEILLANCE', isWebcam: true,
+          x: x, y: y, w: w, h: h, vx: 1.7, vy: 1.3,
+          dragging: false, dragOffX: 0, dragOffY: 0, lastGhost: 0
+        };
+        el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+
+        var closeBtn = tb.querySelector('.vos-btn');
+        tb.addEventListener('pointerdown', function (e) {
+          if (e.target === closeBtn) return;
+          vwin.dragging = true;
+          vwin.dragOffX = e.clientX - vwin.x;
+          vwin.dragOffY = e.clientY - vwin.y;
+          tb.setPointerCapture(e.pointerId);
+        });
+        tb.addEventListener('pointermove', function (e) {
+          if (!vwin.dragging) return;
+          vwin.x = e.clientX - vwin.dragOffX;
+          vwin.y = e.clientY - vwin.dragOffY;
+          stampXpGhost(vwin);
+        });
+        tb.addEventListener('pointerup', function () { vwin.dragging = false; });
+        closeBtn.addEventListener('click', function () {
+          el.remove();
+          virtualWindows = virtualWindows.filter(function (i) { return i !== vwin; });
+          playSynthSfx('airhorn');
+          spawnVirtualWindow({ title: 'CAMERA_HYDRA.EXE', caption: 'You are still Nyan Cat!' });
+        });
+
+        virtualWindows.push(vwin);
+      }
+
+      function stopWebcamNyan() {
+        webcamActive = false;
+        window.__nyanWebcamStream = null;
+        if (broadcastChannel) {
+          try { broadcastChannel.postMessage({ type: 'WEBCAM_STATE', active: false }); } catch (_) {}
+        }
+        if (webcamStream) {
+          webcamStream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
+          webcamStream = null;
+        }
+        if (webcamVideo) webcamVideo.srcObject = null;
+        virtualWindows = virtualWindows.filter(function (item) {
+          if (item.isWebcam) { item.el.remove(); return false; }
+          return true;
+        });
+        if (webcamBtn) {
+          webcamBtn.classList.remove('active');
+          webcamBtn.textContent = '📷 Webcam Nyan-ify';
+        }
+      }
+
+      async function toggleWebcamNyan() {
+        if (webcamActive) {
+          stopWebcamNyan();
+          banner.textContent = 'Webcam turned off — Nyan Cats reverted to classic pixel faces.';
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          banner.textContent = 'Webcam API requires HTTPS or localhost.';
+          return;
+        }
+        try {
+          webcamStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
+            audio: false
+          });
+          webcamVideo.srcObject = webcamStream;
+          await webcamVideo.play();
+          webcamActive = true;
+          window.__nyanWebcamStream = webcamStream;
+          if (broadcastChannel) {
+            try { broadcastChannel.postMessage({ type: 'WEBCAM_STATE', active: true }); } catch (_) {}
+          }
+          webcamBtn.classList.add('active');
+          webcamBtn.textContent = '📷 Webcam: LIVE';
+          spawnWebcamSurveillanceWindow();
+          playSynthSfx('airhorn');
+          banner.textContent = 'WEBCAM NYAN-IFY ACTIVE! YOU are now every Nyan Cat, PiP, favicon, AND desktop X-ray popups!';
+          if (speechEnabled) speakUnhinged('Target acquired. You are now Nyan Cat.');
+        } catch (_) {
+          banner.textContent = 'Camera access declined or unavailable — sticking to pixel Nyan Cats!';
+        }
+      }
+
+      // --- Native OS Notification Spam (Opt-in Permission) ---
+      var NOTIF_MSGS = [
+        'Pop-up blocker? Cute. I am in your OS notifications now.',
+        'NYAN.EXE requires 100% of your attention.',
+        'Warning: Rainbow beam approaching critical mass.',
+        'Click this notification to return to Nyan Cat!'
+      ];
+      var notifIdx = 0;
+
+      function toggleNotifications() {
+        if (!('Notification' in window)) {
+          banner.textContent = 'OS Notifications are not supported in this browser.';
+          return;
+        }
+        if (notifEnabled) {
+          notifEnabled = false;
+          if (notifTimer) { clearInterval(notifTimer); notifTimer = null; }
+          notifBtn.classList.remove('active');
+          return;
+        }
+        Notification.requestPermission().then(function (perm) {
+          if (perm !== 'granted') {
+            banner.textContent = 'Notification permission denied — sticking to in-browser chaos!';
+            return;
+          }
+          notifEnabled = true;
+          notifBtn.classList.add('active');
+          function fireNotif() {
+            if (!nyanRunning || !notifEnabled) return;
+            try {
+              var n = new Notification('🐱 NYAN.EXE — LV. ' + chaosLevel, {
+                body: NOTIF_MSGS[notifIdx++ % NOTIF_MSGS.length],
+                icon: CAT_IMG_URL
+              });
+              n.onclick = function () {
+                window.focus();
+                bringPopupsToFront();
+                n.close();
+              };
+            } catch (_) {}
+          }
+          fireNotif();
+          notifTimer = setInterval(fireNotif, 3200);
+        });
+      }
+
+      // --- Multi-Monitor Escape (Window Management API) ---
+      async function requestMultiMonitorEscape() {
+        if (typeof window.getScreenDetails !== 'function') {
+          banner.textContent = 'Multi-Monitor Window Management API requires desktop Chromium (Chrome/Edge).';
+          return;
+        }
+        try {
+          var details = await window.getScreenDetails();
+          var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          details.screens.forEach(function (s) {
+            minX = Math.min(minX, s.availLeft);
+            minY = Math.min(minY, s.availTop);
+            maxX = Math.max(maxX, s.availLeft + s.availWidth);
+            maxY = Math.max(maxY, s.availTop + s.availHeight);
+          });
+          deskBounds = { minX: minX, minY: minY, maxX: maxX, maxY: maxY, screens: details.screens.length };
+          multimonBtn.classList.add('active');
+          banner.textContent = 'Multi-Monitor Escape unlocked across ' + details.screens.length + ' display(s)! Popups now roam EVERY screen!';
+          bringPopupsToFront();
+        } catch (_) {
+          banner.textContent = 'Multi-Monitor permission declined — popups staying on primary display.';
+        }
+      }
+
+      // --- Runaway Stop Button (Dodges 3 times at Lv 2+, then lets you click — Panic Pill NEVER dodges) ---
+      var DODGE_TAUNTS = ['NOPE! 😜', 'TOO SLOW! 🐱', 'NYAN OWNS YOU!', 'OK FINE... STOP'];
+      stopBtn.addEventListener('pointerenter', function () {
+        if (!nyanRunning || chaosLevel < 2 || stopDodges >= 3) return;
+        stopBtn.classList.add('runaway');
+        var nx = 40 + Math.random() * Math.max(vw - 240, 40);
+        var ny = 60 + Math.random() * Math.max(vh - 140, 40);
+        stopBtn.style.left = Math.round(nx) + 'px';
+        stopBtn.style.top = Math.round(ny) + 'px';
+        stopBtn.textContent = DODGE_TAUNTS[stopDodges] || 'STOP';
+        stopDodges++;
+        playSynthSfx('dodge');
+        if (stopDodges === 3) {
+          banner.textContent = 'Okay okay, the Stop button is tired now — catch it or press ESC anytime!';
+        }
+      });
+
+      // --- In-Page Canvas Cats & Particles ---
+      function spawnCanvasCat(x, y, boost) {
+        if (cats.length >= 28) return;
+        var speedMult = (boost ? 1.55 : 1) * (0.95 + chaosLevel * 0.25);
+        var scale = 3.2 + Math.random() * 2.5;
+        var startX = typeof x === 'number' ? x : Math.random() * Math.max(vw - 120, 40) + 60;
+        var startY = typeof y === 'number' ? y : Math.random() * Math.max(vh - 120, 40) + 60;
+        cats.push({
+          x: startX, y: startY,
+          vx: (Math.random() < 0.5 ? -1 : 1) * (3.4 + Math.random() * 3.8) * speedMult,
+          vy: (Math.random() < 0.5 ? -1 : 1) * (2.4 + Math.random() * 3.2) * speedMult,
+          scale: scale,
+          trail: [],
+          frameOffset: Math.floor(Math.random() * 6)
+        });
+      }
+
+      function burstParticles(x, y, count) {
+        if (particles.length > 90) particles.splice(0, particles.length - 70);
+        for (var i = 0; i < count; i++) {
+          var angle = Math.random() * Math.PI * 2;
+          var spd = 1.8 + Math.random() * 6.5;
+          particles.push({
+            x: x, y: y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            life: 1,
+            decay: 0.018 + Math.random() * 0.024,
+            size: 3 + Math.random() * 5,
+            color: RAINBOW[i % RAINBOW.length]
+          });
+        }
+      }
+
+      // --- Virtual OS Hydra Windows ---
+      var VIRTUAL_TITLES = [
+        'NYAN.EXE', 'WRATH_32.DLL', 'CAT_OVERFLOW.SYS', 'POPUP_BLOCKER_LOL.EXE',
+        'RAINBOW_DRV.EXE', 'SYSTEM32_NYAN.COM', 'NO_ESCAPE.BAT', 'HYPER_CAT.APP'
+      ];
+      var VIRTUAL_CAPTIONS = [
+        'Close me. I dare you.',
+        'Hydra Protocol Active',
+        'Task Failed Successfully',
+        'Pop-up Blocker? Cute.',
+        '142 BPM Nyan Overload',
+        'Cut one head, two grow!'
+      ];
+      var HYDRA_LETTERS = 'NYAN CAT!'.split('');
+      var nextHydraLetter = 0;
+
+      function spawnVirtualWindow(opts) {
+        if (virtualWindows.length >= 24) return null;
+        opts = opts || {};
+        var isLetter = opts.kind === 'letter';
+        var w = opts.w || (isLetter ? 126 : 196);
+        var h = opts.h || (isLetter ? 130 : 168);
+        var x = typeof opts.x === 'number' ? opts.x : 24 + Math.random() * Math.max(vw - w - 48, 20);
+        var y = typeof opts.y === 'number' ? opts.y : 24 + Math.random() * Math.max(vh - h - 48, 20);
+        var spd = (1.9 + chaosLevel * 0.8) * (opts.speedMult || 1);
+
+        var el = document.createElement('div');
+        el.className = 'vos-win';
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+
+        var title = opts.title || (isLetter ? 'TILE_' + opts.char + '.EXE' : VIRTUAL_TITLES[Math.floor(Math.random() * VIRTUAL_TITLES.length)]);
+        var titlebar = document.createElement('div');
+        titlebar.className = 'vos-titlebar';
+
+        var titleSpan = document.createElement('span');
+        titleSpan.className = 'vos-title';
+        titleSpan.textContent = title;
+
+        var btns = document.createElement('div');
+        btns.className = 'vos-btns';
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'vos-btn';
+        closeBtn.title = 'Hydra Split!';
+        closeBtn.textContent = '×';
+        btns.appendChild(closeBtn);
+        titlebar.appendChild(titleSpan);
+        titlebar.appendChild(btns);
+
+        var body = document.createElement('div');
+        body.className = 'vos-body';
+        if (isLetter) {
+          var letterEl = document.createElement('div');
+          letterEl.className = 'vos-letter';
+          letterEl.textContent = opts.char;
+          body.appendChild(letterEl);
+        } else {
+          var img = document.createElement('img');
+          img.src = 'cat.png';
+          img.alt = 'Nyan Cat';
+          img.className = 'vos-cat-img';
+          img.draggable = false;
+          var cap = document.createElement('div');
+          cap.className = 'vos-caption';
+          cap.textContent = opts.caption || VIRTUAL_CAPTIONS[Math.floor(Math.random() * VIRTUAL_CAPTIONS.length)];
+          body.appendChild(img);
+          body.appendChild(cap);
+        }
+
+        el.appendChild(titlebar);
+        el.appendChild(body);
+        virtualOsEl.appendChild(el);
+
+        var vwin = {
+          el: el, title: title, x: x, y: y, w: w, h: h,
+          vx: (Math.random() < 0.5 ? -1 : 1) * (1.6 + Math.random() * 2.4) * spd,
+          vy: (Math.random() < 0.5 ? -1 : 1) * (1.4 + Math.random() * 2.2) * spd,
+          dragging: false, dragOffX: 0, dragOffY: 0, lastGhost: 0
+        };
+        el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+
+        titlebar.addEventListener('pointerdown', function (e) {
+          if (e.target === closeBtn) return;
+          vwin.dragging = true;
+          vwin.dragOffX = e.clientX - vwin.x;
+          vwin.dragOffY = e.clientY - vwin.y;
+          el.style.zIndex = String(15 + virtualWindows.length);
+          titlebar.setPointerCapture(e.pointerId);
+        });
+        titlebar.addEventListener('pointermove', function (e) {
+          if (!vwin.dragging) return;
+          vwin.x = e.clientX - vwin.dragOffX;
+          vwin.y = e.clientY - vwin.dragOffY;
+          stampXpGhost(vwin);
+        });
+        titlebar.addEventListener('pointerup', function () { vwin.dragging = false; });
+
+        closeBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          playSynthSfx('boing');
+          burstParticles(vwin.x + vwin.w / 2, vwin.y + vwin.h / 2, 18);
+          el.remove();
+          virtualWindows = virtualWindows.filter(function (item) { return item !== vwin; });
+
+          var childW = Math.max(122, Math.round(vwin.w * 0.9));
+          var childH = Math.max(114, Math.round(vwin.h * 0.9));
+          spawnVirtualWindow({ x: vwin.x - 24, y: vwin.y - 16, w: childW, h: childH, speedMult: 1.28, caption: 'CUT ONE, TWO GROW!' });
+          spawnVirtualWindow({ x: vwin.x + 28, y: vwin.y + 18, w: childW, h: childH, speedMult: 1.32, caption: 'HYDRA_NYAN.EXE' });
+          harvestPopupOnGesture();
+          bringPopupsToFront();
+        });
+
+        virtualWindows.push(vwin);
+        return vwin;
+      }
+
+      function stampXpGhost(vwin) {
+        trailCtx.save();
+        trailCtx.fillStyle = vwin.isTerminal ? 'rgba(6, 18, 9, 0.42)' : 'rgba(10, 32, 66, 0.38)';
+        trailCtx.strokeStyle = vwin.isTerminal ? 'rgba(34, 197, 94, 0.45)' : 'rgba(255, 255, 255, 0.28)';
+        trailCtx.lineWidth = 1.5;
+        trailCtx.fillRect(vwin.x, vwin.y, vwin.w, vwin.h);
+        trailCtx.strokeRect(vwin.x, vwin.y, vwin.w, vwin.h);
+        var grad = trailCtx.createLinearGradient(vwin.x, vwin.y, vwin.x + vwin.w, vwin.y);
+        grad.addColorStop(0, 'rgba(255, 42, 95, 0.55)');
+        grad.addColorStop(0.5, 'rgba(255, 213, 0, 0.55)');
+        grad.addColorStop(1, 'rgba(0, 153, 255, 0.55)');
+        trailCtx.fillStyle = grad;
+        trailCtx.fillRect(vwin.x + 1, vwin.y + 1, vwin.w - 2, 24);
+        trailCtx.restore();
+      }
+
+      // Desktop-space Nyan Cats, Fireballs, Shockwaves & Lead Snake Trail (shared across ALL popups!)
+      var desktopCats = [];
+      var desktopBolts = [];
+      var desktopWaves = [];
+      var leadTrail = [];
+
+      function initDesktopCats() {
+        desktopCats = [];
+        for (var i = 0; i < 3; i++) {
+          desktopCats.push({
+            x: deskBounds.minX + 120 + i * 260,
+            y: deskBounds.minY + 120 + i * 160,
+            vx: (i % 2 === 0 ? 1 : -1) * (8 + i * 2.5),
+            vy: (i % 2 === 0 ? 1 : -1) * (5 + i * 1.8),
+            scale: 4.5 + i * 1.1,
+            trail: []
+          });
+        }
+      }
+
+      function stepDesktopEntities() {
+        if (desktopCats.length === 0) initDesktopCats();
+        var spd = 0.8 + chaosLevel * 0.25;
+        for (var i = 0; i < desktopCats.length; i++) {
+          var dc = desktopCats[i];
+          dc.x += dc.vx * spd;
+          dc.y += dc.vy * spd;
+          if (dc.x < deskBounds.minX + 60 || dc.x > deskBounds.maxX - 60) {
+            dc.vx = -dc.vx;
+            dc.x = Math.max(deskBounds.minX + 60, Math.min(dc.x, deskBounds.maxX - 60));
+          }
+          if (dc.y < deskBounds.minY + 60 || dc.y > deskBounds.maxY - 60) {
+            dc.vy = -dc.vy;
+            dc.y = Math.max(deskBounds.minY + 60, Math.min(dc.y, deskBounds.maxY - 60));
+          }
+          dc.trail.push({ x: Math.round(dc.x), y: Math.round(dc.y) });
+          if (dc.trail.length > 18) dc.trail.shift();
+        }
+
+        // Step popup-to-popup rainbow fireballs & apply physical window knockback on impact!
+        for (var b = desktopBolts.length - 1; b >= 0; b--) {
+          var bolt = desktopBolts[b];
+          bolt.x += bolt.vx;
+          bolt.y += bolt.vy;
+          bolt.life--;
+          if (bolt.life <= 0) { desktopBolts.splice(b, 1); continue; }
+          for (var pIdx = 0; pIdx < popups.length; pIdx++) {
+            var target = popups[pIdx];
+            if (target.id === bolt.fromId) continue;
+            var cx = target.x + target.w * 0.5;
+            var cy = target.y + target.h * 0.5;
+            if (Math.hypot(bolt.x - cx, bolt.y - cy) < Math.max(target.w, target.h) * 0.52) {
+              target.vx = (bolt.vx * 0.65);
+              target.vy = (bolt.vy * 0.65);
+              target.x = Math.max(deskBounds.minX + 8, Math.min(deskBounds.maxX - target.w - 8, target.x + bolt.vx * 1.4));
+              target.y = Math.max(deskBounds.minY + 8, Math.min(deskBounds.maxY - target.h - 24, target.y + bolt.vy * 1.4));
+              try { target.win.moveTo(Math.round(target.x), Math.round(target.y)); } catch (_) {}
+              desktopWaves.push({ x: Math.round(cx), y: Math.round(cy), r: 14, maxR: 260, alpha: 1 });
+              playSynthSfx('airhorn');
+              desktopBolts.splice(b, 1);
+              break;
+            }
+          }
+        }
+
+        // Expand cross-window shockwaves
+        for (var w = desktopWaves.length - 1; w >= 0; w--) {
+          var wv = desktopWaves[w];
+          wv.r += 14;
+          wv.alpha -= 0.045;
+          if (wv.alpha <= 0 || wv.r >= wv.maxR) desktopWaves.splice(w, 1);
+        }
+      }
+
+      // --- Real OS Desktop-Portal Pop-ups (Cursor-Fleeing + Auto-Refocus on Click + Hotkey Relay!) ---
+      function ensureBroadcastChannel() {
+        if (broadcastChannel || typeof BroadcastChannel === 'undefined') return;
+        broadcastChannel = new BroadcastChannel('jaxfry-nyan-v3');
+        broadcastChannel.onmessage = function (ev) {
+          if (!ev.data) return;
+          if (ev.data.type === 'STOP_ALL') {
+            stopAll();
+          } else if (ev.data.type === 'ESCALATE') {
+            escalateChaos({ skipRefocus: true });
+          } else if (ev.data.type === 'POPUP_CLICKED') {
+            if (nyanRunning) {
+              spawnCanvasCat();
+              playSynthSfx('boing');
+              // Fire a rainbow plasma bolt from the clicked popup straight at the nearest peer popup!
+              var shooter = popups.find(function (p) { return p.id === ev.data.id; });
+              if (shooter && popups.length > 1) {
+                var sx = shooter.x + shooter.w * 0.5;
+                var sy = shooter.y + shooter.h * 0.5;
+                var best = null, bestD = Infinity;
+                for (var k = 0; k < popups.length; k++) {
+                  if (popups[k].id === shooter.id) continue;
+                  var d = Math.hypot((popups[k].x + popups[k].w * 0.5) - sx, (popups[k].y + popups[k].h * 0.5) - sy);
+                  if (d < bestD) { bestD = d; best = popups[k]; }
+                }
+                if (best) {
+                  var ang = Math.atan2((best.y + best.h * 0.5) - sy, (best.x + best.w * 0.5) - sx);
+                  desktopBolts.push({ fromId: shooter.id, x: sx, y: sy, vx: Math.cos(ang) * 26, vy: Math.sin(ang) * 26, life: 70 });
+                }
+              }
+            }
+          } else if (ev.data.type === 'FLEE') {
+            // Make the popup window physically DODGE the user's mouse across the desktop!
+            var target = popups.find(function (p) { return p.id === ev.data.id; });
+            if (target && target.role !== 'letter') {
+              var cx = target.x + target.w / 2;
+              var cy = target.y + target.h / 2;
+              var dx = cx - ev.data.mx;
+              var dy = cy - ev.data.my;
+              var len = Math.hypot(dx, dy) || 1;
+              var jump = 110 + chaosLevel * 28;
+              target.x += (dx / len) * jump;
+              target.y += (dy / len) * jump;
+              target.vx = (dx / len) * (12 + chaosLevel * 3);
+              target.vy = (dy / len) * (10 + chaosLevel * 3);
+              target.x = Math.max(deskBounds.minX + 10, Math.min(target.x, deskBounds.maxX - target.w - 10));
+              target.y = Math.max(deskBounds.minY + 10, Math.min(target.y, deskBounds.maxY - target.h - 24));
+              try { target.win.moveTo(Math.round(target.x), Math.round(target.y)); } catch (_) {}
+            }
+          }
+        };
+      }
+
+      // SYNCHRONOUSLY pull all open popups back above the main window inside any main-page click gesture!
+      function bringPopupsToFront() {
+        for (var i = popups.length - 1; i >= 0; i--) {
+          try {
+            if (popups[i].win && !popups[i].win.closed) {
+              popups[i].win.focus();
+            }
+          } catch (_) {}
+        }
+      }
+
+      function buildPortalPopupHtml(id, role, label) {
+        var safeLabel = String(label || 'NYAN').replace(/[<>&"]/g, '');
+        return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + safeLabel + '</title>' +
+          '<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#031936;cursor:pointer;font-family:Montserrat,system-ui,sans-serif;user-select:none;}' +
+          'canvas{display:block;width:100%;height:100%;}' +
+          '.hud{position:fixed;bottom:5px;left:7px;right:7px;display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:rgba(255,255,255,0.85);pointer-events:none;text-shadow:0 1px 4px #000;}' +
+          '</style></head><body><canvas id="c"></canvas><div class="hud"><span>' + safeLabel + '</span><span>SPACE=ESCALATE | CLICK=HYDRA | ESC=STOP</span></div>' +
+          '<script>' +
+          'var MY_ID=' + JSON.stringify(id) + ',ROLE=' + JSON.stringify(role) + ',LABEL=' + JSON.stringify(safeLabel) + ',CAT_URL=' + JSON.stringify(CAT_IMG_URL) + ';' +
+          'var c=document.getElementById("c"),ctx=c.getContext("2d");' +
+          'var img=new Image();img.src=CAT_URL;' +
+          'var camVid=document.createElement("video");camVid.muted=true;camVid.autoplay=true;camVid.playsInline=true;' +
+          'var camLive=false;' +
+          'function syncCam(){try{var root=window;while(root.opener&&!root.opener.closed)root=root.opener;' +
+          'var st=root.__nyanWebcamStream;if(st){if(camVid.srcObject!==st){camVid.srcObject=st;camVid.play().catch(function(){});}camLive=true;}else{camVid.srcObject=null;camLive=false;}}catch(_){camLive=false;}}' +
+          'syncCam();' +
+          'var state={beat:0,phase:0,level:1,leadX:window.screenX+120,leadY:window.screenY+100};' +
+          'var peers={};' +
+          'var bc=typeof BroadcastChannel!=="undefined"?new BroadcastChannel("jaxfry-nyan-v3"):null;' +
+          'if(bc){bc.onmessage=function(e){if(!e.data)return;' +
+          'if(e.data.type==="STATE")state=e.data;' +
+          'if(e.data.type==="WEBCAM_STATE")syncCam();' +
+          'if(e.data.type==="POPUP_PING"&&e.data.id!==MY_ID){peers[e.data.id]={cx:e.data.cx,cy:e.data.cy,t:Date.now()};}' +
+          'if(e.data.type==="STOP_ALL")window.close();};}' +
+          'window.addEventListener("keydown",function(e){' +
+          'if(e.key==="Escape"){if(bc)bc.postMessage({type:"STOP_ALL"});window.close();}' +
+          'if(e.code==="Space"||e.key===" "){e.preventDefault();if(bc)bc.postMessage({type:"ESCALATE"});}});' +
+          'var lastFlee=0;' +
+          'window.addEventListener("mousemove",function(e){' +
+          'if(state.level>=2&&Date.now()-lastFlee>180){lastFlee=Date.now();if(bc)bc.postMessage({type:"FLEE",id:MY_ID,mx:e.screenX,my:e.screenY});}});' +
+          'window.addEventListener("click",function(){if(bc)bc.postMessage({type:"POPUP_CLICKED",id:MY_ID});' +
+          'try{var rx=Math.max(20,Math.min(screen.availWidth-220,window.screenX+(Math.random()<0.5?-210:210)));' +
+          'var ry=Math.max(20,Math.min(screen.availHeight-200,window.screenY+(Math.random()<0.5?-150:150)));' +
+          'var w=window.open("","","popup,width=200,height=180,left="+rx+",top="+ry);' +
+          'if(w){w.document.open();w.document.write(document.documentElement.outerHTML);w.document.close();}}catch(_){}});' +
+          'var RAINBOW=["#ff0000","#ff9900","#ffff00","#33ff00","#0099ff","#6633ff"];' +
+          'function drawMiniNyan(cx,cy,p,fr,flip){' +
+          'ctx.save();ctx.translate(cx,cy);if(flip)ctx.scale(-1,1);ctx.translate(-10.5*p,-6.5*p);' +
+          'ctx.fillStyle="#111";ctx.fillRect(3*p,1*p,13*p,10*p);' +
+          'ctx.fillStyle="#f7c873";ctx.fillRect(4*p,2*p,11*p,8*p);' +
+          'ctx.fillStyle="#ff99cc";ctx.fillRect(5*p,3*p,9*p,6*p);' +
+          'ctx.fillStyle="#ff2e88";ctx.fillRect(6*p,4*p,p,p);ctx.fillRect(10*p,6*p,p,p);ctx.fillRect(12*p,4*p,p,p);' +
+          'var hx=12,hy=3+(fr%2===0?0:0.4);' +
+          'ctx.fillStyle="#111";ctx.fillRect((hx+1)*p,(hy-2)*p,2*p,3*p);ctx.fillRect((hx+6)*p,(hy-2)*p,2*p,3*p);ctx.fillRect(hx*p,hy*p,9*p,7*p);' +
+          'if(camLive&&camVid.readyState>=2&&camVid.videoWidth>0){' +
+          'var vwC=camVid.videoWidth,vhC=camVid.videoHeight,cr=Math.min(vwC,vhC);' +
+          'ctx.save();ctx.beginPath();ctx.rect((hx+0.6)*p,hy*p,7.8*p,6.4*p);ctx.clip();' +
+          'ctx.drawImage(camVid,(vwC-cr)/2,(vhC-cr)/2,cr,cr,(hx+0.6)*p,hy*p,7.8*p,6.4*p);ctx.restore();' +
+          '}else{' +
+          'ctx.fillStyle="#999";ctx.fillRect((hx+1)*p,hy*p,7*p,6*p);' +
+          'ctx.fillStyle="#111";ctx.fillRect((hx+2)*p,(hy+2)*p,1.4*p,1.4*p);ctx.fillRect((hx+6)*p,(hy+2)*p,1.4*p,1.4*p);' +
+          'ctx.fillStyle="#ff7fa3";ctx.fillRect((hx+1)*p,(hy+3.8)*p,1.3*p,1.1*p);ctx.fillRect((hx+6.7)*p,(hy+3.8)*p,1.3*p,1.1*p);}' +
+          'ctx.restore();}' +
+          'var pingTick=0;' +
+          'function draw(){' +
+          'var w=window.innerWidth,h=window.innerHeight;' +
+          'if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;' +
+          'var sx=window.screenX||0,sy=window.screenY||0;' +
+          'if(bc&&(++pingTick%3===0)){bc.postMessage({type:"POPUP_PING",id:MY_ID,cx:sx+w/2,cy:sy+h/2});}' +
+          'ctx.fillStyle="#031936";ctx.fillRect(0,0,w,h);' +
+          // Screen-locked starfield
+          'var cell=68,startCol=Math.floor(sx/cell)-1,startRow=Math.floor(sy/cell)-1;' +
+          'for(var col=startCol;col<=startCol+Math.ceil(w/cell)+2;col++){' +
+          'for(var row=startRow;row<=startRow+Math.ceil(h/cell)+2;row++){' +
+          'var hash=Math.sin(col*127.1+row*311.7)*43758.5453;hash-=Math.floor(hash);' +
+          'var px=col*cell+hash*cell-sx,py=row*cell+((hash*19)%1)*cell-sy;' +
+          'var tw=0.4+0.6*Math.abs(Math.sin(state.phase*3.5+hash*12));' +
+          'ctx.fillStyle="rgba(255,255,255,"+tw.toFixed(2)+")";ctx.fillRect(px,py,3,3);ctx.fillRect(px-2,py+1,7,1);ctx.fillRect(px+1,py-2,1,7);}}' +
+          // Popup-to-popup mesh rainbow laser beams connecting ALL open popups across the desktop!
+          'var now=Date.now();for(var pid in peers){var pr=peers[pid];if(now-pr.t>800){delete peers[pid];continue;}' +
+          'var tx=pr.cx-sx,ty=pr.cy-sy;' +
+          'for(var r=0;r<6;r++){ctx.strokeStyle=RAINBOW[r];ctx.lineWidth=2.5;ctx.globalAlpha=0.55;ctx.beginPath();ctx.moveTo(w/2,h/2+(r-2.5)*3.5);ctx.lineTo(tx,ty+(r-2.5)*3.5);ctx.stroke();}ctx.globalAlpha=1;}' +
+          // GIANT DESKTOP-SPANNING NYAN CATS flying seamlessly THROUGH every popup window!
+          'var fr=Math.floor(state.phase*10);' +
+          'if(state.dCats){for(var ci=0;ci<state.dCats.length;ci++){var dc=state.dCats[ci];var rh=dc.scale*1.15;' +
+          'for(var rs=0;rs<6;rs++){ctx.strokeStyle=RAINBOW[rs];ctx.lineWidth=rh;ctx.beginPath();' +
+          'for(var ti=0;ti<dc.trail.length;ti++){var pt=dc.trail[ti];var wy=((ti+fr)%2===0?-1:1)*dc.scale*0.7;' +
+          'var lx=pt.x-sx,ly=pt.y-sy+(rs-2.5)*rh+wy;if(ti===0)ctx.moveTo(lx,ly);else ctx.lineTo(lx,ly);}ctx.stroke();}' +
+          'drawMiniNyan(dc.x-sx,dc.y-sy,dc.scale*(1+state.beat*0.2),fr+ci,dc.vx<0);}}' +
+          // Cross-window rainbow fireballs & collision shockwaves!
+          'if(state.bolts){for(var bi=0;bi<state.bolts.length;bi++){var bl=state.bolts[bi];' +
+          'ctx.fillStyle="#ffd500";ctx.shadowColor="#ff0088";ctx.shadowBlur=18;ctx.beginPath();ctx.arc(bl.x-sx,bl.y-sy,12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}}' +
+          'if(state.waves){for(var wi=0;wi<state.waves.length;wi++){var wv=state.waves[wi];' +
+          'ctx.strokeStyle=RAINBOW[wi%6];ctx.globalAlpha=wv.alpha;ctx.lineWidth=5;ctx.beginPath();ctx.arc(wv.x-sx,wv.y-sy,wv.r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}}' +
+          // Window center centerpiece (ALWAYS keeps Nyan Cat or Giant Letter!)
+          'var pulse=1+state.beat*0.28;' +
+          'if(ROLE==="letter"){' +
+          'ctx.save();ctx.translate(w/2,h/2);ctx.scale(pulse,pulse);ctx.font="900 "+Math.floor(Math.min(w,h)*0.64)+"px Montserrat,sans-serif";' +
+          'ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#ff9900";ctx.fillText(LABEL,3,7);ctx.fillStyle="#ffffff";ctx.fillText(LABEL,0,4);ctx.restore();' +
+          '}else if(img.complete){' +
+          'var sz=Math.min(w,h)*0.56*pulse;ctx.save();ctx.translate(w/2,h/2);ctx.rotate(Math.sin(state.phase*6)*0.16);ctx.drawImage(img,-sz/2,-sz/2,sz,sz);ctx.restore();}' +
+          'requestAnimationFrame(draw);}' +
+          'requestAnimationFrame(draw);' +
+          '<\/script></body></html>';
+      }
+
+      function openPortalPopup(spec) {
+        var left = Math.max(deskBounds.minX + 10, Math.min(Math.round(spec.x), Math.max(deskBounds.maxX - spec.w - 10, 20)));
+        var top = Math.max(deskBounds.minY + 10, Math.min(Math.round(spec.y), Math.max(deskBounds.maxY - spec.h - 10, 20)));
+        var features = 'popup,width=' + spec.w + ',height=' + spec.h + ',left=' + left + ',top=' + top;
+        var win = null;
+        try { win = window.open('', '', features); } catch (_) { win = null; }
+        if (!win) return null;
+
+        var id = popupIdCounter++;
+        try {
+          win.document.open();
+          win.document.write(buildPortalPopupHtml(id, spec.role, spec.label));
+          win.document.close();
+        } catch (_) {}
+
+        var entry = {
+          id: id, win: win, role: spec.role, label: spec.label,
+          x: left, y: top, baseX: left, baseY: top, w: spec.w, h: spec.h,
+          vx: spec.vx || 11, vy: spec.vy || 9, phase: spec.phase || 0, lastMove: 0
+        };
+        popups.push(entry);
+        return entry;
+      }
+
+      function buildPopupPlan() {
+        var plan = [];
+        plan.push({ role: 'bouncer', label: 'NYAN BOUNCER', w: 255, h: 215, x: 40, y: 60, vx: 12, vy: 9 });
+        plan.push({ role: 'jumper', label: 'TELEPORT CAT', w: 215, h: 195, x: 320, y: 210, vx: 0, vy: 0 });
+        var phrase = 'NYAN CAT!';
+        var tileW = 135, lx = 40, ly = 105;
+        for (var i = 0; i < phrase.length; i++) {
+          var ch = phrase.charAt(i);
+          if (ch === ' ') { lx += tileW * 0.65; continue; }
+          if (lx + tileW > deskBounds.maxX - 20) { lx = 40; ly += 155; }
+          plan.push({ role: 'letter', label: ch, w: tileW, h: 135, x: lx, y: ly, phase: i * 0.65 });
+          lx += tileW + 12;
+        }
+        return plan;
+      }
+
+      function harvestPopupOnGesture() {
+        if (!nyanRunning || popupMode === 'blocked') return false;
+        if (popups.length >= 14) return false;
+        var spec = pendingPopupQueue.length > 0
+          ? pendingPopupQueue.shift()
+          : {
+              role: Math.random() < 0.6 ? 'bouncer' : 'jumper',
+              label: 'HYDRA CAT #' + (popups.length + 1),
+              w: 215, h: 195,
+              x: deskBounds.minX + Math.random() * Math.max(deskBounds.maxX - deskBounds.minX - 230, 80),
+              y: deskBounds.minY + Math.random() * Math.max(deskBounds.maxY - deskBounds.minY - 210, 80),
+              vx: (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 7),
+              vy: (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 6)
+            };
+        var opened = openPortalPopup(spec);
+        if (opened) { updatePopupTelemetry(); return true; }
+        return false;
+      }
+
+      function updatePopupTelemetry() {
+        var alive = popups.filter(function (p) {
+          try { return p.win && !p.win.closed; } catch (_) { return false; }
+        }).length;
+        var suffix = pipActive ? ' + PiP' : '';
+        if (popupMode === 'unleashed') statPopups.textContent = 'Unleashed (' + alive + ')' + suffix;
+        else if (popupMode === 'limited') statPopups.textContent = 'Limited (' + alive + ', click +1)' + suffix;
+        else if (popupMode === 'blocked') statPopups.textContent = pipActive ? 'PiP + Virtual OS' : 'Blocked → Virtual OS';
+        else statPopups.textContent = 'Standby';
+      }
+
+      function tickPopups(now, beat) {
+        var speedMult = 0.85 + chaosLevel * 0.28;
+        var letterIndex = 0;
+        for (var i = popups.length - 1; i >= 0; i--) {
+          var p = popups[i];
+          var isClosed = true;
+          try { isClosed = !p.win || p.win.closed; } catch (_) {}
+          if (isClosed) {
+            popups.splice(i, 1);
+            updatePopupTelemetry();
+            continue;
+          }
+
+          if (p.role === 'bouncer') {
+            if (now - p.lastMove >= 30) {
+              p.lastMove = now;
+              p.x += p.vx * speedMult;
+              p.y += p.vy * speedMult;
+              var minX = deskBounds.minX + 4;
+              var minY = deskBounds.minY + 4;
+              var maxX = Math.max(deskBounds.maxX - p.w - 8, minX + 80);
+              var maxY = Math.max(deskBounds.maxY - p.h - 28, minY + 80);
+              if (p.x <= minX || p.x >= maxX) { p.vx = -p.vx; p.x = Math.max(minX, Math.min(p.x, maxX)); }
+              if (p.y <= minY || p.y >= maxY) { p.vy = -p.vy; p.y = Math.max(minY, Math.min(p.y, maxY)); }
+
+              // Physical OS-window-to-OS-window elastic pinball collisions (with clean separation!)
+              for (var j = 0; j < popups.length; j++) {
+                var o = popups[j];
+                if (o === p || o.role !== 'bouncer') continue;
+                var dx = (p.x + p.w * 0.5) - (o.x + o.w * 0.5);
+                var dy = (p.y + p.h * 0.5) - (o.y + o.h * 0.5);
+                var dist = Math.hypot(dx, dy) || 1;
+                var minDist = (p.w + o.w) * 0.44;
+                if (dist < minDist) {
+                  var overlap = (minDist - dist) * 0.55;
+                  var nx = dx / dist, ny = dy / dist;
+                  p.x += nx * overlap; p.y += ny * overlap;
+                  o.x -= nx * overlap; o.y -= ny * overlap;
+                  var tvx = p.vx, tvy = p.vy;
+                  p.vx = o.vx; p.vy = o.vy;
+                  o.vx = tvx; o.vy = tvy;
+                  if (!p.lastCollide || now - p.lastCollide > 280) {
+                    p.lastCollide = now;
+                    desktopWaves.push({ x: Math.round((p.x + o.x + p.w) * 0.5), y: Math.round((p.y + o.y + p.h) * 0.5), r: 16, maxR: 220, alpha: 1 });
+                  }
+                }
+              }
+
+              try {
+                p.win.moveTo(Math.round(p.x), Math.round(p.y));
+                if (chaosLevel >= 3) {
+                  var bump = Math.round(beat * 32);
+                  p.win.resizeTo(p.w + bump, p.h + bump);
+                }
+              } catch (_) {}
+              if (i === 0) {
+                leadScreenX = p.x + p.w / 2;
+                leadScreenY = p.y + p.h / 2;
+                leadTrail.unshift({ x: p.x, y: p.y });
+                if (leadTrail.length > 140) leadTrail.pop();
+              }
+            }
+          } else if (p.role === 'jumper') {
+            var jumpDelay = Math.max(150, 380 - chaosLevel * 45);
+            if (now - p.lastMove >= jumpDelay || (beat > 0.68 && now - p.lastMove >= 140)) {
+              p.lastMove = now;
+              p.x = Math.floor(deskBounds.minX + Math.random() * Math.max(deskBounds.maxX - deskBounds.minX - p.w - 16, 80));
+              p.y = Math.floor(deskBounds.minY + Math.random() * Math.max(deskBounds.maxY - deskBounds.minY - p.h - 32, 80));
+              try { p.win.moveTo(p.x, p.y); } catch (_) {}
+            }
+          } else if (p.role === 'letter') {
+            letterIndex++;
+            if (now - p.lastMove >= 40) {
+              p.lastMove = now;
+              // At Lv 3+, letter windows chain into a slithering OS-WINDOW SNAKE trailing the Lead Bouncer!
+              if (chaosLevel >= 3 && leadTrail.length > letterIndex * 6) {
+                var node = leadTrail[letterIndex * 6];
+                p.x = node.x;
+                p.y = node.y;
+                try { p.win.moveTo(Math.round(p.x), Math.round(p.y)); } catch (_) {}
+              } else {
+                var waveY = p.baseY + Math.sin(now * 0.005 * speedMult + p.phase) * (30 + beat * 40);
+                p.x = p.baseX;
+                p.y = Math.max(deskBounds.minY + 10, waveY);
+                try { p.win.moveTo(Math.round(p.x), Math.round(p.y)); } catch (_) {}
+              }
+            }
+          }
+        }
+      }
+
+      // --- Always-On-Top Picture-in-Picture CHAOS REMOTE (Never Buries Popups!) ---
+      function renderPipFrame(ctx, w, h) {
+        ctx.fillStyle = '#031936';
+        ctx.fillRect(0, 0, w, h);
+
+        for (var i = 0; i < 28; i++) {
+          var sx = ((i * 73 - globalTick * (2.5 + chaosLevel)) % w + w) % w;
+          var sy = (i * 41) % h;
+          ctx.fillStyle = (i + nyanFrame) % 3 === 0 ? '#ffffff' : 'rgba(255,255,255,0.45)';
+          ctx.fillRect(sx, sy, 3, 3);
+        }
+
+        if (freqData) {
+          var barCount = 24, bw = w / barCount;
+          for (var b = 0; b < barCount; b++) {
+            var bh = (freqData[b * 2] / 255) * h * 0.36;
+            ctx.fillStyle = RAINBOW[b % RAINBOW.length];
+            ctx.globalAlpha = 0.55;
+            ctx.fillRect(b * bw, h - bh, bw - 2, bh);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        var catX = w * 0.56 + Math.sin(globalTick * 0.07) * (w * 0.16);
+        var catY = h * 0.42 + Math.cos(globalTick * 0.09) * (h * 0.12);
+        var stripeH = 7;
+        for (var seg = 0; seg < 14; seg++) {
+          var rx = catX - 24 - seg * 15;
+          var ry = catY + ((seg + nyanFrame) % 2 === 0 ? -4 : 4);
+          for (var c = 0; c < RAINBOW.length; c++) {
+            ctx.fillStyle = RAINBOW[c];
+            ctx.fillRect(rx, ry + (c - 2.5) * stripeH, 16, stripeH);
+          }
+        }
+        drawPixelNyan(ctx, catX, catY, 4.0 + beatEnergy * 1.3, nyanFrame, false);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.94)';
+        ctx.font = '800 12px Montserrat, sans-serif';
+        ctx.fillText('📌 ALWAYS-ON-TOP REMOTE • ' + CHAOS_LABELS[chaosLevel].toUpperCase(), 10, 20);
+      }
+
+      function primePipVideoStream() {
+        if (pipStreamStarted || typeof pipCanvas.captureStream !== 'function') return;
+        try {
+          renderPipFrame(pipCtx, pipCanvas.width, pipCanvas.height);
+          pipVideo.srcObject = pipCanvas.captureStream(30);
+          pipStreamStarted = true;
+          pipVideo.play().catch(function () {});
+        } catch (_) {}
+      }
+
+      async function openPictureInPicture() {
+        if (!nyanRunning) startNyan({ skipPopups: true });
+
+        // Path A: Chromium Document PiP — Full Chaos Remote that floats above ALL apps and NEVER buries your popups!
+        if ('documentPictureInPicture' in window && typeof window.documentPictureInPicture.requestWindow === 'function') {
+          try {
+            if (pipDocWindow && !pipDocWindow.closed) { pipDocWindow.focus(); return; }
+            pipDocWindow = await window.documentPictureInPicture.requestWindow({ width: 390, height: 270 });
+            pipDocWindow.document.title = '📌 NYAN CHAOS REMOTE';
+            pipDocWindow.document.body.style.cssText = 'margin:0;overflow:hidden;background:#031936;font-family:Montserrat,system-ui,sans-serif;';
+
+            pipDocCanvas = pipDocWindow.document.createElement('canvas');
+            pipDocCanvas.width = 390;
+            pipDocCanvas.height = 270;
+            pipDocCanvas.style.cssText = 'display:block;width:100%;height:100%;';
+            pipDocCtx = pipDocCanvas.getContext('2d');
+            pipDocWindow.document.body.appendChild(pipDocCanvas);
+
+            var deck = pipDocWindow.document.createElement('div');
+            deck.style.cssText = 'position:fixed;bottom:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;';
+
+            function mkBtn(label, bg, color, fn) {
+              var b = pipDocWindow.document.createElement('button');
+              b.textContent = label;
+              b.style.cssText = 'border:1px solid rgba(255,255,255,0.25);border-radius:7px;padding:5px 8px;font-weight:800;font-size:11px;cursor:pointer;background:' + bg + ';color:' + color + ';';
+              b.addEventListener('click', fn);
+              return b;
+            }
+
+            // Clicking inside PiP NEVER focuses the main browser window, so popups stay visible!
+            deck.appendChild(mkBtn('⚡ ESCALATE', 'linear-gradient(135deg,#ffd500,#ff5e9c)', '#111', function () {
+              escalateChaos({ skipRefocus: true });
+            }));
+            deck.appendChild(mkBtn('🪟 +POPUP', 'rgba(56,189,248,0.25)', '#bae6fd', function () {
+              // Use the PiP window's OWN user gesture to spawn a popup!
+              var spec = pendingPopupQueue.length > 0 ? pendingPopupQueue.shift() : {
+                role: 'bouncer', label: 'PIP SPAWNED CAT', w: 220, h: 195,
+                x: 60 + Math.random() * Math.max(screen.availWidth - 280, 80),
+                y: 60 + Math.random() * Math.max(screen.availHeight - 250, 80),
+                vx: 13, vy: 10
+              };
+              try {
+                var w = pipDocWindow.open('', '', 'popup,width=' + spec.w + ',height=' + spec.h + ',left=' + Math.round(spec.x) + ',top=' + Math.round(spec.y));
+                if (w) {
+                  var id = popupIdCounter++;
+                  w.document.open();
+                  w.document.write(buildPortalPopupHtml(id, spec.role, spec.label));
+                  w.document.close();
+                  popups.push({ id: id, win: w, role: spec.role, label: spec.label, x: spec.x, y: spec.y, baseX: spec.x, baseY: spec.y, w: spec.w, h: spec.h, vx: spec.vx || 12, vy: spec.vy || 9, phase: spec.phase || 0, lastMove: 0 });
+                  updatePopupTelemetry();
+                }
+              } catch (_) { harvestPopupOnGesture(); }
+            }));
+            deck.appendChild(mkBtn('🗣️ SCREAM', 'rgba(255,255,255,0.14)', '#fff', function () { speakUnhinged(); }));
+            deck.appendChild(mkBtn('🌀 MELT', 'rgba(168,85,247,0.35)', '#f3e8ff', function () { toggleMelt(); }));
+            deck.appendChild(mkBtn('🐉 HYDRA', 'rgba(248,147,38,0.3)', '#fed7aa', function () { spawnVirtualWindow(); }));
+            deck.appendChild(mkBtn('✕ STOP', 'rgba(220,38,38,0.85)', '#fff', function () { stopAll(); }));
+
+            pipDocWindow.document.body.appendChild(deck);
+            pipActive = true;
+            pipBtn.classList.remove('pulse-highlight');
+            pipBtn.classList.add('active');
+            updatePopupTelemetry();
+
+            pipDocWindow.addEventListener('pagehide', function () {
+              pipDocWindow = null; pipDocCanvas = null; pipDocCtx = null; pipActive = false;
+              pipBtn.classList.remove('active');
+              updatePopupTelemetry();
+            });
+            return;
+          } catch (_) {}
+        }
+
+        // Path B: Safari / Standard Video Canvas PiP
+        try {
+          primePipVideoStream();
+          if (typeof pipVideo.webkitSetPresentationMode === 'function') {
+            pipVideo.webkitSetPresentationMode('picture-in-picture');
+            pipActive = true;
+          } else if (document.pictureInPictureEnabled && typeof pipVideo.requestPictureInPicture === 'function') {
+            if (pipVideo.paused) await pipVideo.play();
+            await pipVideo.requestPictureInPicture();
+            pipActive = true;
+          } else {
+            banner.textContent = 'PiP not supported in this browser — Virtual OS Hydra is running full blast!';
+            return;
+          }
+          pipBtn.classList.remove('pulse-highlight');
+          pipBtn.classList.add('active');
+          updatePopupTelemetry();
+        } catch (_) {
+          banner.textContent = 'Could not open PiP here — Virtual OS Hydra is running full blast!';
+        }
+      }
+
+      pipVideo.addEventListener('leavepictureinpicture', function () {
+        pipActive = false;
+        pipBtn.classList.remove('active');
+        updatePopupTelemetry();
+      });
+
+      function toggleFullscreen() {
+        try {
+          if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+          else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+        } catch (_) {}
+      }
+
+      document.addEventListener('fullscreenchange', function () {
+        fullscreenBtn.textContent = document.fullscreenElement ? 'Exit Fullscreen' : '⛶ Fullscreen';
+        fullscreenBtn.classList.toggle('active', Boolean(document.fullscreenElement));
+      });
+
+      // --- Main 60fps Chaos Loop ---
+      var MATRIX_CHARS = 'ﾆｬﾝCAT🌈🐱⚡★☆01';
+      function renderLoop(now) {
+        globalTick++;
+        if (globalTick % 4 === 0) nyanFrame = (nyanFrame + 1) % 6;
+
+        var rawBeat = sampleBeat();
+        var beatHit = rawBeat > 0.6 && (now - lastBeatHit > 230);
+        if (beatHit) {
+          lastBeatHit = now;
+          rumbleGamepads();
+          if (navigator.vibrate && now - lastVibrate > 340 && chaosLevel >= 2) {
+            lastVibrate = now;
+            try { navigator.vibrate(25); } catch (_) {}
+          }
+          if (chaosLevel >= 3) {
+            mainCard.classList.add('glitch-hit');
+            setTimeout(function () { mainCard.classList.remove('glitch-hit'); }, 90);
+          }
+        }
+
+        // Animate SVG Liquid Acid Melt turbulence at 30fps (halves full-DOM filter repaints!)
+        if (meltEnabled && (globalTick & 1) === 0 && meltTurb && meltDisp) {
+          var bfX = (0.012 + Math.sin(now * 0.002) * 0.006 + beatEnergy * 0.012).toFixed(4);
+          var bfY = (0.022 + Math.cos(now * 0.0025) * 0.008).toFixed(4);
+          meltTurb.setAttribute('baseFrequency', bfX + ' ' + bfY);
+          meltDisp.setAttribute('scale', String(Math.round(12 + beatEnergy * 28 + chaosLevel * 4)));
+        }
+
+        // Slow fade on XP Cascade Trail Canvas (skip work when idle)
+        if (chaosLevel >= 3 || virtualWindows.length > 0) {
+          trailCtx.fillStyle = chaosLevel >= 3 ? 'rgba(3, 25, 54, 0.045)' : 'rgba(3, 25, 54, 0.16)';
+          trailCtx.fillRect(0, 0, vw, vh);
+        }
+
+        stageCtx.clearRect(0, 0, vw, vh);
+
+        // 1. Matrix Nyan Rain (Lv 3+)
+        if (chaosLevel >= 3) {
+          stageCtx.font = '700 16px "JetBrains Mono", monospace';
+          for (var mc = 0; mc < matrixCols.length; mc++) {
+            var ch = MATRIX_CHARS.charAt((mc + globalTick) % MATRIX_CHARS.length);
+            stageCtx.fillStyle = RAINBOW[mc % RAINBOW.length];
+            stageCtx.globalAlpha = 0.28;
+            stageCtx.fillText(ch, mc * 28, matrixCols[mc]);
+            matrixCols[mc] += 4 + chaosLevel * 1.5 + beatEnergy * 5;
+            if (matrixCols[mc] > vh + 20) matrixCols[mc] = -20;
+          }
+          stageCtx.globalAlpha = 1;
+        }
+
+        // 2. Hyperspace Pixel Starfield
+        var starSpeed = (1.8 + chaosLevel * 1.65) * (1 + beatEnergy * 2.4);
+        for (var i = 0; i < stars.length; i++) {
+          var st = stars[i];
+          st.x -= starSpeed * st.z;
+          if (st.x < -20) { st.x = vw + 20; st.y = Math.random() * vh; }
+          var tw = 0.35 + 0.65 * Math.abs(Math.sin(now * 0.005 + st.phase));
+          stageCtx.fillStyle = 'rgba(255, 255, 255, ' + tw.toFixed(2) + ')';
+          var sz = Math.max(2, Math.round(st.z * 2));
+          if (chaosLevel >= 4) {
+            stageCtx.fillRect(st.x, st.y, sz * (5 + beatEnergy * 10), sz);
+          } else {
+            stageCtx.fillRect(st.x, st.y, sz, sz);
+            stageCtx.fillRect(st.x - sz, st.y, sz * 3, sz * 0.6);
+            stageCtx.fillRect(st.x, st.y - sz, sz * 0.6, sz * 3);
+          }
+        }
+
+        // 3. Bottom Audio Spectrum Bars
+        if (freqData) {
+          var bars = 48, barW = vw / bars;
+          for (var b = 0; b < bars; b++) {
+            var v = freqData[Math.floor(b * (freqData.length / bars) * 0.7)] / 255;
+            var bh = Math.max(4, v * 130 * (0.75 + chaosLevel * 0.16));
+            stageCtx.fillStyle = RAINBOW[b % RAINBOW.length];
+            stageCtx.globalAlpha = 0.32 + v * 0.44;
+            stageCtx.fillRect(b * barW + 1, vh - bh, Math.max(2, barW - 3), bh);
+          }
+          stageCtx.globalAlpha = 1;
+        }
+
+        // 4. Flying Nyan Cats + Waving Rainbow Ribbons + DVD Corner-Hit Celebration!
+        var leadCatX = vw / 2;
+        for (var c = 0; c < cats.length; c++) {
+          var cat = cats[c];
+          var boost = 1 + beatEnergy * 0.75;
+          cat.x += cat.vx * boost;
+          cat.y += cat.vy * boost;
+
+          var dx = cat.x - mouseX, dy = cat.y - mouseY;
+          var distSq = dx * dx + dy * dy;
+          if (distSq < 18000 && distSq > 1) {
+            var d = Math.sqrt(distSq);
+            cat.vx += (dx / d) * 0.35;
+            cat.vy += (dy / d) * 0.35;
+            var maxSpd = 6.5 + chaosLevel * 2.4;
+            cat.vx = Math.max(-maxSpd, Math.min(maxSpd, cat.vx));
+            cat.vy = Math.max(-maxSpd, Math.min(maxSpd, cat.vy));
+          }
+
+          var halfW = cat.scale * 11, halfH = cat.scale * 7;
+          var hitX = false, hitY = false;
+          if (cat.x <= halfW || cat.x >= vw - halfW) {
+            cat.vx = -cat.vx;
+            cat.x = Math.max(halfW, Math.min(cat.x, vw - halfW));
+            hitX = true;
+          }
+          if (cat.y <= halfH || cat.y >= vh - halfH) {
+            cat.vy = -cat.vy;
+            cat.y = Math.max(halfH, Math.min(cat.y, vh - halfH));
+            hitY = true;
+          }
+          if (hitX && hitY) {
+            cornerHits++;
+            statMemory.textContent = cornerHits + ' hits • ' + allocatedMB + ' MB';
+            burstParticles(cat.x, cat.y, 45);
+            playSynthSfx('airhorn');
+          } else if (hitX || hitY) {
+            burstParticles(cat.x, cat.y, 6);
+          }
+
+          cat.trail.push({ x: cat.x, y: cat.y });
+          var maxTrail = 18 + chaosLevel * 4;
+          if (cat.trail.length > maxTrail) cat.trail.shift();
+
+          var ribbonH = cat.scale * 1.15;
+          for (var s = 0; s < RAINBOW.length; s++) {
+            stageCtx.strokeStyle = RAINBOW[s];
+            stageCtx.lineWidth = ribbonH;
+            stageCtx.beginPath();
+            for (var t = 0; t < cat.trail.length; t++) {
+              var pt = cat.trail[t];
+              var wave = ((t + nyanFrame) % 2 === 0 ? -1 : 1) * cat.scale * 0.7;
+              var py = pt.y + (s - 2.5) * ribbonH + wave;
+              if (t === 0) stageCtx.moveTo(pt.x, py); else stageCtx.lineTo(pt.x, py);
+            }
+            stageCtx.stroke();
+          }
+
+          drawPixelNyan(stageCtx, cat.x, cat.y, cat.scale * (1 + beatEnergy * 0.25), nyanFrame + cat.frameOffset, cat.vx < 0);
+          if (c === 0) leadCatX = cat.x;
+        }
+
+        // 5. Spatial Stereo Panning
+        if (panner && audioCtx) {
+          var panNorm = popups.length > 0
+            ? ((leadScreenX - deskBounds.minX) / Math.max(deskBounds.maxX - deskBounds.minX, 1)) * 2 - 1
+            : (leadCatX / Math.max(vw, 1)) * 2 - 1;
+          try { panner.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, panNorm)), audioCtx.currentTime, 0.05); } catch (_) {}
+        }
+
+        // 6. Sparkle Particles
+        for (var pIdx = particles.length - 1; pIdx >= 0; pIdx--) {
+          var ptc = particles[pIdx];
+          ptc.x += ptc.vx; ptc.y += ptc.vy; ptc.life -= ptc.decay;
+          if (ptc.life <= 0) { particles.splice(pIdx, 1); continue; }
+          stageCtx.globalAlpha = ptc.life;
+          stageCtx.fillStyle = ptc.color;
+          stageCtx.fillRect(ptc.x, ptc.y, ptc.size, ptc.size);
+        }
+        stageCtx.globalAlpha = 1;
+
+        // 7. Virtual OS Hydra Windows + XP Ghost Trail
+        for (var wIdx = 0; wIdx < virtualWindows.length; wIdx++) {
+          var vwItem = virtualWindows[wIdx];
+          if (!vwItem.dragging) {
+            var vBoost = 1 + beatEnergy * (0.45 + chaosLevel * 0.18);
+            vwItem.x += vwItem.vx * vBoost;
+            vwItem.y += vwItem.vy * vBoost;
+            if (vwItem.x <= 0 || vwItem.x + vwItem.w >= vw) {
+              vwItem.vx = -vwItem.vx;
+              vwItem.x = Math.max(0, Math.min(vwItem.x, vw - vwItem.w));
+            }
+            if (vwItem.y <= 0 || vwItem.y + vwItem.h >= vh) {
+              vwItem.vy = -vwItem.vy;
+              vwItem.y = Math.max(0, Math.min(vwItem.y, vh - vwItem.h));
+            }
+            if (chaosLevel >= 3 && now - vwItem.lastGhost > 60) {
+              vwItem.lastGhost = now;
+              stampXpGhost(vwItem);
+            }
+          }
+          vwItem.el.style.transform = 'translate3d(' + Math.round(vwItem.x) + 'px,' + Math.round(vwItem.y) + 'px,0)';
+        }
+
+        // 8. Pointer-Lock 18 Rogue Fake Cursors
+        if (pointerLockActive && fakeCursors.length > 0) {
+          var cx = vw * 0.5;
+          var cy = vh * 0.5;
+          var nx = (virtualMouseX - cx) / Math.max(cx, 1);
+          var ny = (virtualMouseY - cy) / Math.max(cy, 1);
+
+          for (var fc = 0; fc < fakeCursors.length; fc++) {
+            var cur = fakeCursors[fc];
+            var rotDeg = 0;
+
+            if (cur.mode === 'inverted') {
+              cur.x = vw - virtualMouseX;
+              cur.y = vh - virtualMouseY;
+              rotDeg = 180;
+            } else if (cur.mode === 'flipX') {
+              cur.x = vw - virtualMouseX;
+              cur.y = virtualMouseY;
+              rotDeg = 0;
+            } else if (cur.mode === 'flipY') {
+              cur.x = virtualMouseX;
+              cur.y = vh - virtualMouseY;
+              rotDeg = 0;
+            } else if (cur.mode === 'rotate') {
+              var cosR = Math.cos(cur.rot);
+              var sinR = Math.sin(cur.rot);
+              cur.x = cx + (nx * cosR - ny * sinR) * cx;
+              cur.y = cy + (nx * sinR + ny * cosR) * cy;
+              rotDeg = Math.round((cur.rot * 180) / Math.PI);
+            } else if (cur.mode === 'orbit') {
+              cur.angle += cur.dir * (cur.speed + beatEnergy * 0.06);
+              var r = cur.radius * (1 + beatEnergy * 0.25);
+              cur.x = virtualMouseX + Math.cos(cur.angle) * r;
+              cur.y = virtualMouseY + Math.sin(cur.angle) * r;
+              rotDeg = Math.round(((cur.angle + (cur.dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5)) * 180) / Math.PI) + 115;
+            } else {
+              // Spring-damped drunk swarm with unique target offsets around real cursor
+              var targetX = virtualMouseX + Math.cos(cur.offsetAngle + now * cur.wobbleFreq) * cur.offsetDist;
+              var targetY = virtualMouseY + Math.sin(cur.offsetAngle + now * cur.wobbleFreq * 1.17) * cur.offsetDist;
+              cur.vx = (cur.vx + (targetX - cur.x) * cur.stiffness) * cur.damping;
+              cur.vy = (cur.vy + (targetY - cur.y) * cur.stiffness) * cur.damping;
+              cur.x += cur.vx;
+              cur.y += cur.vy;
+              if (Math.hypot(cur.vx, cur.vy) > 0.6) {
+                cur.heading = Math.round((Math.atan2(cur.vy, cur.vx) * 180) / Math.PI) + 115;
+              }
+              rotDeg = cur.heading;
+            }
+
+            // Clamp cleanly inside viewport and align SVG arrow tip (4, 2)
+            cur.x = Math.max(4, Math.min(vw - 20, cur.x));
+            cur.y = Math.max(2, Math.min(vh - 22, cur.y));
+            cur.el.style.transform = 'translate3d(' + (cur.x - 4).toFixed(1) + 'px,' + (cur.y - 2).toFixed(1) + 'px,0) rotate(' + rotDeg + 'deg)';
+          }
+        }
+
+        // 9. 3D Perspective Card Tilt / Spin / Bass Shake
+        if (meltEnabled) {
+          var rx = Math.sin(now * 0.003) * (8 + chaosLevel * 2.5);
+          var ry = Math.cos(now * 0.0024) * (10 + chaosLevel * 3);
+          var rz = Math.sin(now * 0.0018) * (chaosLevel * 1.8);
+          var pop = 1 + beatEnergy * 0.03 * chaosLevel;
+          mainCard.style.transform = 'rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg) rotateZ(' + rz.toFixed(1) + 'deg) scale(' + pop.toFixed(3) + ')';
+        } else if (chaosLevel >= 2) {
+          var tilt = Math.sin(now * 0.0045) * (chaosLevel * 0.8);
+          var shakeX = (chaosLevel >= 4 && beatHit) ? (Math.random() - 0.5) * 14 : 0;
+          var shakeY = (chaosLevel >= 4 && beatHit) ? (Math.random() - 0.5) * 14 : 0;
+          mainCard.style.transform = 'translate3d(' + shakeX.toFixed(1) + 'px,' + shakeY.toFixed(1) + 'px,0) rotate(' + tilt.toFixed(2) + 'deg) scale(' + (1 + beatEnergy * 0.02 * chaosLevel).toFixed(3) + ')';
+        } else {
+          mainCard.style.transform = '';
+        }
+
+        // 10. Drive Real OS Popups & PiP Canvas
+        if (popups.length > 0) tickPopups(now, beatEnergy);
+        if (pipDocCtx && pipDocCanvas) renderPipFrame(pipDocCtx, pipDocCanvas.width, pipDocCanvas.height);
+        if (pipActive && pipStreamStarted) renderPipFrame(pipCtx, pipCanvas.width, pipCanvas.height);
+
+        animFrame = requestAnimationFrame(renderLoop);
+      }
+
+      // --- Escalate Chaos (Lv 1 -> Lv 5 WRATH) ---
+      function updateChaosUI() {
+        var speed = CHAOS_SPEEDS[Math.min(chaosLevel, CHAOS_SPEEDS.length - 1)] || 1.0;
+        statChaos.textContent = CHAOS_LABELS[chaosLevel] + ' (' + speed.toFixed(2) + 'x)';
+        if (escalateTitle) {
+          escalateTitle.textContent = chaosLevel < 5
+            ? 'Escalate (Lv. ' + chaosLevel + ' → ' + (chaosLevel + 1) + ')'
+            : 'MAX WRATH! (+More Chaos)';
+        }
+        activateMediaSession();
+      }
+
+      function triggerFakeBsodGag() {
+        if (bsodShown) return;
+        bsodShown = true;
+        fakeBsod.style.display = 'flex';
+        playSynthSfx('airhorn');
+        setTimeout(function () {
+          fakeBsod.style.display = 'none';
+          if (nyanRunning) {
+            banner.textContent = 'PSYCHE! LEVEL 5 MAXIMUM WRATH: Deep-Fried Bass Boost + Triple Audio + Acid Melt!';
+            if (speechEnabled) speakUnhinged('Maximum wrath engaged. Nyan nyan nyan nyan nyan!');
+          }
+        }, 1650);
+      }
+
+      function escalateChaos(opts) {
+        opts = opts || {};
+        if (!nyanRunning) { startNyan(); return; }
+        if (chaosLevel < 5) chaosLevel++;
+        applyAudioChaos();
+        playSynthSfx(chaosLevel >= 4 ? 'airhorn' : 'boing');
+
+        for (var i = 0; i < 3; i++) spawnCanvasCat(undefined, undefined, true);
+
+        if (!opts.skipRefocus && (popupMode === 'limited' || popupMode === 'unleashed')) {
+          harvestPopupOnGesture();
+        }
+
+        if (chaosLevel === 2) {
+          banner.textContent = 'Lv. 2 SWARM: Cursor-fleeing popups & Hydra windows engaged! Tap SPACE for Lv. 3...';
+        }
+        if (chaosLevel >= 2) {
+          var ch = HYDRA_LETTERS[nextHydraLetter++ % HYDRA_LETTERS.length];
+          spawnVirtualWindow(ch !== ' ' ? { kind: 'letter', char: ch } : {});
+        }
+        if (chaosLevel === 3) {
+          ribbonTop.style.display = 'block';
+          ribbonBottom.style.display = 'block';
+          spawnHardwareRoastTerminal();
+          banner.textContent = 'Lv. 3 OVERDRIVE: XP Cascade Trails + Matrix Rain + Hardware Roast + Bass Boost!';
+        } else if (chaosLevel === 4) {
+          toggleMelt(true);
+          banner.textContent = 'Lv. 4 NIGHTCORE: 1.32x Dual-Track Desync + SVG Liquid Acid Melt + Hyperspace!';
+        } else if (chaosLevel === 5) {
+          document.body.classList.add('acid-active');
+          triggerFakeBsodGag();
+        }
+
+        updateChaosUI();
+        if (!opts.skipRefocus) bringPopupsToFront();
+      }
+
+      // --- Launch Nyan Mode ---
+      function startNyan(opts) {
+        opts = opts || {};
+        var firstLaunch = !nyanRunning;
+        nyanRunning = true;
+        if (chaosLevel === 0) chaosLevel = 1;
+
+        document.body.classList.add('nyan-active');
+        if (launchActions) launchActions.hidden = true;
+        stopBtn.hidden = false;
+        panicAbortBtn.style.display = 'block';
+        nyanDeck.hidden = false;
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+
+        ensureAudio();
+        ensureBroadcastChannel();
+        startChromeTakeover();
+        primePipVideoStream();
+
+        if (firstLaunch && !opts.skipPopups) {
+          var plan = buildPopupPlan();
+          var firstOpened = openPortalPopup(plan.shift());
+          if (firstOpened) {
+            var secondSpec = plan.shift();
+            var secondOpened = openPortalPopup(secondSpec);
+            if (secondOpened) {
+              while (plan.length > 0) {
+                if (!openPortalPopup(plan.shift())) break;
+              }
+              popupMode = 'unleashed';
+            } else {
+              pendingPopupQueue = [secondSpec].concat(plan);
+              popupMode = 'limited';
+            }
+          } else {
+            pendingPopupQueue = [];
+            popupMode = 'blocked';
+            pipBtn.classList.add('pulse-highlight');
+          }
+        } else if (!firstLaunch) {
+          escalateChaos();
+          return;
+        }
+
+        if (broadcastTimer) clearInterval(broadcastTimer);
+        broadcastTimer = setInterval(function () {
+          if (!broadcastChannel || popups.length === 0) return;
+          stepDesktopEntities();
+          broadcastChannel.postMessage({
+            type: 'STATE',
+            beat: beatEnergy,
+            phase: performance.now() * 0.001,
+            level: chaosLevel,
+            leadX: leadScreenX,
+            leadY: leadScreenY,
+            dCats: desktopCats,
+            bolts: desktopBolts,
+            waves: desktopWaves
+          });
+        }, 40);
+
+        for (var k = 0; k < 6; k++) spawnCanvasCat();
+
+        if (popupMode === 'blocked') {
+          spawnVirtualWindow({ title: 'POPUP_BLOCKER_BYPASS.EXE', caption: 'Click × to Hydra-split!' });
+          spawnVirtualWindow({ kind: 'letter', char: 'N' });
+          spawnVirtualWindow({ kind: 'letter', char: 'Y' });
+          spawnVirtualWindow({ kind: 'letter', char: 'A' });
+          spawnVirtualWindow({ kind: 'letter', char: 'N' });
+        } else if (popupMode === 'limited') {
+          spawnVirtualWindow({ title: 'LIMITED_POPUPS.EXE', caption: 'Every click spawns +1 real OS window!' });
+        }
+
+        updatePopupTelemetry();
+        updateChaosUI();
+        if (!animFrame) animFrame = requestAnimationFrame(renderLoop);
+
+        var msg = 'You will face the wrath of Nyan Cat! ';
+        var hint = popupMode === 'unleashed'
+          ? '[Desktop Portals UNLEASHED! Hover popups to watch them FLEE your mouse, or open Always-on-Top PiP Remote so buttons never bury them!]'
+          : popupMode === 'limited'
+            ? '[1 popup/click limit detected — every click harvests +1 real OS window & pulls them back to front!]'
+            : '[Pop-ups blocked — Virtual OS Hydra active! Hit "Always-on-Top PiP Remote" to escape the browser!]';
+        var fullMsg = msg + hint;
+        var idx = 0;
+        banner.textContent = '';
+        if (typeTimer) clearInterval(typeTimer);
+        typeTimer = setInterval(function () {
+          banner.textContent += fullMsg.charAt(idx++);
+          if (idx >= fullMsg.length) { clearInterval(typeTimer); typeTimer = null; }
+        }, 22);
+      }
+
+      // --- Auto-Escalate Experience Toggle ---
+      function toggleAutoEscalate() {
+        if (autoEscalateTimer) {
+          clearInterval(autoEscalateTimer);
+          autoEscalateTimer = null;
+          autoBtn.classList.remove('active');
+          autoBtn.textContent = '🔥 Auto-Escalate';
+          return;
+        }
+        if (!nyanRunning) startNyan();
+        autoBtn.classList.add('active');
+        autoBtn.textContent = '🔥 Auto-Escalating...';
+        escalateChaos();
+        autoEscalateTimer = setInterval(function () {
+          if (!nyanRunning || chaosLevel >= 5) {
+            clearInterval(autoEscalateTimer);
+            autoEscalateTimer = null;
+            autoBtn.classList.remove('active');
+            autoBtn.textContent = '🔥 Auto-Escalate';
+            return;
+          }
+          escalateChaos({ skipRefocus: true });
+        }, 5500);
+      }
+
+      // Canvas interactions
+      window.addEventListener('pointermove', function (e) {
+        if (!nyanRunning || pointerLockActive) return;
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (globalTick % 2 === 0) {
+          particles.push({
+            x: e.clientX, y: e.clientY,
+            vx: (Math.random() - 0.5) * 2.5, vy: (Math.random() - 0.5) * 2.5,
+            life: 0.9, decay: 0.04, size: 4, color: RAINBOW[globalTick % RAINBOW.length]
+          });
+        }
+      });
+
+      stageCanvas.addEventListener('click', function (e) {
+        if (!nyanRunning) return;
+        burstParticles(e.clientX, e.clientY, 20);
+        spawnCanvasCat(e.clientX, e.clientY, true);
+        playSynthSfx('boing');
+        harvestPopupOnGesture();
+        bringPopupsToFront();
+      });
+
+      // --- Mode 2: Real Opt-In Per-Tab Memory Stress Test (Preserved) ---
+      var stressTimer = null;
+      var chunks = [];
+      var allocatedMB = 0;
+
+      function startStress() {
+        if (stressTimer) return;
+        if (!confirm('Really crash this tab? Click OK to start allocating memory until the browser kills this tab.')) return;
+        stopBtn.hidden = false;
+        panicAbortBtn.style.display = 'block';
+        banner.textContent = 'Pushing this tab toward its memory limit...';
+
+        var CHUNK_MB = 32;
+        var WORDS = (CHUNK_MB * 1024 * 1024) / 4;
+        var seed = (Date.now() ^ 0x9e3779b9) >>> 0;
+
+        stressTimer = setInterval(function () {
+          var buf = new Uint32Array(WORDS);
+          var x = seed;
+          for (var i = 0; i < WORDS; i++) {
+            x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+            buf[i] = x;
+          }
+          seed = x || 1;
+          chunks.push(buf);
+
+          var jsHeap = new Array(200000);
+          for (var j = 0; j < jsHeap.length; j++) jsHeap[j] = { a: j, b: seed ^ j };
+          chunks.push(jsHeap);
+
+          allocatedMB += CHUNK_MB;
+          statMemory.textContent = cornerHits + ' hits • ' + allocatedMB + ' MB';
+        }, 60);
+      }
+
+      // --- Clean Teardown / Stop Everything ---
+      function stopAll() {
+        if (stressTimer) { clearInterval(stressTimer); stressTimer = null; }
+        chunks = []; allocatedMB = 0; cornerHits = 0;
+        statMemory.textContent = '0 hits • 0 MB';
+
+        if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+        if (broadcastTimer) { clearInterval(broadcastTimer); broadcastTimer = null; }
+        if (autoEscalateTimer) { clearInterval(autoEscalateTimer); autoEscalateTimer = null; }
+        if (speechTimer) { clearInterval(speechTimer); speechTimer = null; }
+        if (notifTimer) { clearInterval(notifTimer); notifTimer = null; }
+
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+        if (broadcastChannel) {
+          try { broadcastChannel.postMessage({ type: 'STOP_ALL' }); } catch (_) {}
+        }
+
+        popups.forEach(function (p) {
+          try { if (p.win && !p.win.closed) p.win.close(); } catch (_) {}
+        });
+        popups = [];
+        pendingPopupQueue = [];
+        desktopCats = [];
+        desktopBolts = [];
+        desktopWaves = [];
+        leadTrail = [];
+
+        if (pipDocWindow && !pipDocWindow.closed) {
+          try { pipDocWindow.close(); } catch (_) {}
+        }
+        pipDocWindow = null; pipDocCanvas = null; pipDocCtx = null;
+
+        if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function () {});
+        if (typeof pipVideo.webkitSetPresentationMode === 'function' && pipVideo.webkitPresentationMode === 'picture-in-picture') {
+          try { pipVideo.webkitSetPresentationMode('inline'); } catch (_) {}
+        }
+        pipActive = false;
+
+        if (document.pointerLockElement) {
+          try { document.exitPointerLock(); } catch (_) {}
+        }
+        if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+
+        if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+
+        if (audio) { audio.pause(); audio.currentTime = 0; audio.playbackRate = 1.0; }
+        cloneAudios.forEach(function (c) { try { c.pause(); c.currentTime = 0; } catch (_) {} });
+        cloneAudios = [];
+
+        virtualWindows.forEach(function (item) { item.el.remove(); });
+        virtualWindows = [];
+        cats = []; particles = [];
+        trailCtx.clearRect(0, 0, vw, vh);
+        stageCtx.clearRect(0, 0, vw, vh);
+
+        stopChromeTakeover();
+        stopWebcamNyan();
+
+        nyanRunning = false;
+        chaosLevel = 0;
+        popupMode = 'standby';
+        speechEnabled = false;
+        meltEnabled = false;
+        notifEnabled = false;
+        bsodShown = false;
+        stopDodges = 0;
+
+        mainCard.style.transform = '';
+        mainCard.classList.remove('glitch-hit');
+        document.body.classList.remove('nyan-active', 'melt-active', 'acid-active');
+        ribbonTop.style.display = 'none';
+        ribbonBottom.style.display = 'none';
+        fakeBsod.style.display = 'none';
+        fakeCaptcha.style.display = 'none';
+        fakeCursorsEl.style.display = 'none';
+
+        stopBtn.classList.remove('runaway');
+        stopBtn.style.left = '';
+        stopBtn.style.top = '';
+        stopBtn.textContent = 'Stop Everything';
+        stopBtn.hidden = true;
+        if (launchActions) launchActions.hidden = false;
+        panicAbortBtn.style.display = 'none';
+        nyanDeck.hidden = true;
+        if (extrasDrawer) extrasDrawer.open = false;
+
+        [pipBtn, multimonBtn, fullscreenBtn, cursorBtn, speechBtn, meltBtn, notifBtn, autoBtn].forEach(function (b) {
+          if (b) b.classList.remove('active', 'pulse-highlight');
+        });
+        if (autoBtn) autoBtn.textContent = '🔥 Auto-Escalate';
+
+        banner.textContent = '';
+        statPopups.textContent = 'Standby';
+        statChaos.textContent = 'Lv. 0 (1.0x)';
+      }
+
+      window.addEventListener('pagehide', function () {
+        if (broadcastChannel) {
+          try { broadcastChannel.postMessage({ type: 'STOP_ALL' }); } catch (_) {}
+        }
+        popups.forEach(function (p) {
+          try { if (p.win && !p.win.closed) p.win.close(); } catch (_) {}
+        });
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && (nyanRunning || stressTimer)) {
+          stopAll();
+        } else if (nyanRunning && (e.code === 'Space' || e.key === ' ')) {
+          e.preventDefault();
+          escalateChaos();
+        } else if (nyanRunning && (e.key === 'p' || e.key === 'P')) {
+          openPictureInPicture();
+        }
+      });
+
+      // --- Button Bindings (Every main-page click synchronously refocuses popups!) ---
+      nyanBtn.addEventListener('click', function () { startNyan(); });
+      escalateBtn.addEventListener('click', function () { escalateChaos(); });
+      escPromptBtn.addEventListener('click', stopAll);
+      autoBtn.addEventListener('click', toggleAutoEscalate);
+      pipBtn.addEventListener('click', openPictureInPicture);
+      refocusBtn.addEventListener('click', function () {
+        harvestPopupOnGesture();
+        bringPopupsToFront();
+      });
+      multimonBtn.addEventListener('click', requestMultiMonitorEscape);
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+      cursorBtn.addEventListener('click', togglePointerLockChaos);
+      webcamBtn.addEventListener('click', toggleWebcamNyan);
+      speechBtn.addEventListener('click', function () { toggleSpeechChaos(); bringPopupsToFront(); });
+      meltBtn.addEventListener('click', function () { toggleMelt(); bringPopupsToFront(); });
+      captchaBtn.addEventListener('click', function () { openFakeCaptcha(); });
+      terminalBtn.addEventListener('click', function () { spawnHardwareRoastTerminal(); bringPopupsToFront(); });
+      hydraBtn.addEventListener('click', function () {
+        spawnVirtualWindow();
+        playSynthSfx('boing');
+        harvestPopupOnGesture();
+        bringPopupsToFront();
+      });
+      notifBtn.addEventListener('click', toggleNotifications);
+      printBtn.addEventListener('click', function () {
+        document.getElementById('receipt-specs').textContent = detectBrowser() + ' | ' + hwProfile.cores + ' cores | ' + hwProfile.gpu;
+        document.getElementById('receipt-time').textContent = new Date().toLocaleString();
+        window.print();
+      });
+      crashBtn.addEventListener('click', startStress);
+      stopBtn.addEventListener('click', stopAll);
+      panicAbortBtn.addEventListener('click', stopAll);
+    })();
+  </script>
 </body>
 </html>
