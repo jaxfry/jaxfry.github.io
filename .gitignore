@@ -109,3 +109,7 @@ $RECYCLE.BIN/
 # End of https://www.toptal.com/developers/gitignore/api/windows,visualstudiocode,ruby
 
 randomRamblings.md
+
+### macOS & Jekyll ###
+.DS_Store
+.jekyll-cache/

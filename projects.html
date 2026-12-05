@@ -4,8 +4,37 @@ title: Projects
 ---
 <main>
     <div class="container default-page page-content-section">
-        <h3>Projects Page</h3>
+        <h3>Projects</h3>
+        <div class="project-filters" role="group" aria-label="Filter projects by category">
+            <button type="button" class="filter-pill active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-pill" data-filter="hardware" aria-pressed="false">Hardware</button>
+            <button type="button" class="filter-pill" data-filter="community" aria-pressed="false">Community</button>
+            <button type="button" class="filter-pill" data-filter="sdr" aria-pressed="false">SDR</button>
+            <button type="button" class="filter-pill" data-filter="coding" aria-pressed="false">Coding</button>
+        </div>
     </div>
 
     {% include project-cards.html %}
 </main>
+<script>
+    (function () {
+        var buttons = document.querySelectorAll('.project-filters .filter-pill');
+        var cards = document.querySelectorAll('.project-cards .card');
+        if (!buttons.length || !cards.length) return;
+
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var filter = btn.getAttribute('data-filter');
+                buttons.forEach(function (b) {
+                    var isActive = b === btn;
+                    b.classList.toggle('active', isActive);
+                    b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
+                cards.forEach(function (card) {
+                    var cat = card.getAttribute('data-category') || '';
+                    card.style.display = (filter === 'all' || cat === filter) ? '' : 'none';
+                });
+            });
+        });
+    })();
+</script>

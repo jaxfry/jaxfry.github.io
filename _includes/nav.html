@@ -1,15 +1,15 @@
-<nav class="nav-bar">
-    <div class="menu-icon clickable" id="menu-icon">
-        <i class="fa-solid fa-bars"></i>
-    </div>
+<nav class="nav-bar" aria-label="Main navigation">
     <div class="clickable">
-        <a href="/" class="brand">JaxFry</a>
+        <a href="{{ '/' | relative_url }}" class="brand">JaxFry</a>
     </div>
+    <button type="button" class="menu-icon clickable" id="menu-icon" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="menu-items">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
     <div class="menu-items" id="menu-items">
-        <a href="/">Home</a>
-        <a href="/posts">Posts</a>
-        <a href="/projects">Projects</a>
-        <a href="/contact">Contact</a>
-        <a href="/resume">Resume</a>
+        <a href="{{ '/' | relative_url }}"{% if page.url == '/' or page.url == '/index.html' %} class="nav-active" aria-current="page"{% endif %}>Home</a>
+        <a href="{{ '/projects' | relative_url }}"{% if page.url contains '/projects' %} class="nav-active" aria-current="page"{% endif %}>Projects</a>
+        <a href="{{ '/posts' | relative_url }}"{% if page.url contains '/posts' or page.layout == 'post' %} class="nav-active" aria-current="page"{% endif %}>Posts</a>
+        <a href="{{ '/resume' | relative_url }}"{% if page.url contains '/resume' %} class="nav-active" aria-current="page"{% endif %}>Resume</a>
+        <a href="{{ '/contact' | relative_url }}"{% if page.url contains '/contact' %} class="nav-active" aria-current="page"{% endif %}>Contact</a>
     </div>
 </nav>

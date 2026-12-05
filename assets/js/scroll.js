@@ -51,15 +51,22 @@ document.addEventListener('DOMContentLoaded', function() {
   requestParallaxUpdate();
 
   // Intersection Observer to show/hide elements based on visibility
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('show');
-      }
-    });
-  }, {
-    threshold: 0.1
-  });
+  const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+  ).matches;
 
-  hiddenElements.forEach((element) => observer.observe(element));
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('show');
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+
+    hiddenElements.forEach((element) => observer.observe(element));
+  }
 });

@@ -2,17 +2,22 @@
 title: JaxFry
 layout: home
 subtitle: Wow, a website!
-description: A website made by JaxFry.
+description: A website made by JaxFry — hardware builds, custom PCBs, software, radio projects, and anime notes.
 author: JaxFry
 ---
 
-<div class="about">
+<div class="about" id="about">
     <h4 class="hidden"><i class="fa-solid fa-arrow-right"></i> About JaxFry</h4>
     <h3 class="hidden">Who Am I?</h3>
-    
+
     <p class="hidden">
-        I'm JaxFry, a coder with a basic understanding of some languages such as Python, Java, Javascript, and HTML/CSS. I'm also a student at a high school in Canada. I'm almost always working on a few projects but if you have any ideas, feel free to reach out to me! I'm not only interested in coding, but I also enjoy playing video games, watching anime, and many other things.
+        I'm JaxFry, a Grade 12 student in Canada who likes figuring out how things work by building them. I bounce around between hardware, custom PCBs, software, radio/SDR, and cybersecurity — and I'm Co-President of my school's coding club, where we run workshops and build stuff together. Outside of personal projects, I also organize soldering workshops to build assistive devices for BC Children's Hospital. I'm almost always working on something new, and when I'm not, I'm probably playing video games or watching anime. If you have any cool ideas, feel free to reach out!
     </p>
+    <div class="about-links hidden">
+        <a href="https://github.com/jaxfry" target="_blank" rel="noopener noreferrer" class="about-link-pill"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</a>
+        <a href="{{ '/resume' | relative_url }}" class="about-link-pill"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Resume</a>
+        <a href="{{ '/contact' | relative_url }}" class="about-link-pill"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact</a>
+    </div>
 </div>
 
 <hr width="95%" style="margin-top: 60px; margin-bottom: 50px; border: 1px solid #fff; margin-left: auto; margin-right: auto;">
@@ -20,9 +25,26 @@ author: JaxFry
 <section class="project-previews hidden">
     <div class="default-page">
         <h4 class="hidden"><i class="fa-solid fa-arrow-right"></i> Project Previews</h4>
-        <h3 class="hidden" style="margin-bottom: 2rem;">What Have I Worked On?</h3>    
+        <h3 class="hidden" style="margin-bottom: 2rem;">What Have I Worked On?</h3>
     </div>
     {% include project-cards.html max_projects=6 %}
-    <a href="/projects.html" class="view-rest">View the rest</a>
+    <a href="{{ '/projects' | relative_url }}" class="view-rest">View the rest</a>
 </section>
 
+{% assign latest_post = site.posts.first %}
+{% if latest_post %}
+<hr width="95%" style="margin-top: 60px; margin-bottom: 50px; border: 1px solid #fff; margin-left: auto; margin-right: auto;">
+
+<section class="latest-post hidden">
+    <div class="default-page">
+        <h4 class="hidden"><i class="fa-solid fa-arrow-right"></i> From The Blog</h4>
+        <h3 class="hidden" style="margin-bottom: 2rem;">Latest Post</h3>
+    </div>
+    <div class="latest-post-content">
+        <ul class="posts-list">
+            <li><a href="{{ latest_post.url | relative_url }}">{{ latest_post.title | escape }} · {{ latest_post.date | date: '%B %-d, %Y' }}</a></li>
+        </ul>
+    </div>
+    <a href="{{ '/posts' | relative_url }}" class="view-rest">View all posts</a>
+</section>
+{% endif %}

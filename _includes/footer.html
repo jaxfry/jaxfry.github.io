@@ -1,12 +1,12 @@
 <footer class="footer">
     <div class="footer-content">
         <p>&copy; {{ site.time | date: '%Y' }} JaxFry. All rights reserved.</p>
-        <nav class="footer-nav">
+        <nav class="footer-nav" aria-label="Footer navigation">
             <a href="{{ '/' | relative_url }}">Home</a>
-            <a href="{{ '/contact' | relative_url }}">About</a>
-            <a href="{{ '/contact' | relative_url }}">Contact</a>
             <a href="{{ '/projects' | relative_url }}">Projects</a>
-            <a href="{{ '/posts' | relative_url }}">Blog</a>
+            <a href="{{ '/posts' | relative_url }}">Posts</a>
+            <a href="{{ '/resume' | relative_url }}">Resume</a>
+            <a href="{{ '/contact' | relative_url }}">Contact</a>
         </nav>
     </div>
 </footer>

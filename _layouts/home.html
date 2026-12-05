@@ -1,39 +1,46 @@
 ---
 layout: page
 ---
-<div id="main">
+<main id="main">
   <div id="myCarousel" class="carousel slide" data-bs-ride="carousel">
-    
+
     <!-- Carousel indicators -->
     <div class="carousel-indicators">
-      {% assign recent_projects = site.projects | slice: 0, 6  %}
+      {% assign projects_with_image = site.projects | where_exp: "project", "project.image != nil" %}
+      {% assign featured_with_image = projects_with_image | where_exp: "project", "project.featured_order != nil" | sort: "featured_order" %}
+      {% if featured_with_image.size > 0 %}
+        {% assign recent_projects = featured_with_image | slice: 0, 6 %}
+      {% else %}
+        {% assign recent_projects = projects_with_image | slice: 0, 6 %}
+      {% endif %}
       {% for project in recent_projects %}
         <button type="button" data-bs-target="#myCarousel" data-bs-slide-to="{{ forloop.index0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Slide {{ forloop.index }}"></button>
       {% endfor %}
-      </div>
-      
+    </div>
+
     <!-- Carousel items -->
     <div class="carousel-inner">
       {% for project in recent_projects %}
         <div class="carousel-item {% if forloop.first %}active{% endif %}">
-          <img src="{{ project.image }}" class="d-block w-100 parallax-image" alt="{{ project.description }}">
-          
-          <!-- Text on the image -->
-          <div class="carousel-caption-wrapper">
-            <div class="carousel-caption carousel-caption-main parallax-caption">
-              <div class="carousel-caption-eyebrow">{{ project.category }}</div>
-              <h3>{{ project.title }}</h3>
-              <p>{{ project.description }}</p>
+          <a href="{{ project.url | relative_url }}" class="carousel-slide-link">
+            <img src="{{ project.image | relative_url }}" class="d-block w-100 parallax-image" alt="{{ project.alt | default: project.title | escape }}"{% if project.image_position %} style="object-position: {{ project.image_position }};"{% endif %}>
+
+            <!-- Text on the image -->
+            <div class="carousel-caption-wrapper">
+              <div class="carousel-caption carousel-caption-main parallax-caption">
+                <div class="carousel-caption-eyebrow">{{ project.category }}</div>
+                <h3>{{ project.title }}</h3>
+                <p>{{ project.description }}</p>
+              </div>
             </div>
-          </div>
+          </a>
         </div>
       {% endfor %}
     </div>
   </div>
-  <h2 style="margin-left: 50px; margin-top: 30px;">Scroll <i class="fa-solid fa-angle-down"></i></h2>
+  <h2 class="scroll-cue">Scroll <i class="fa-solid fa-angle-down"></i></h2>
 
   <hr width="95%" style="margin-top: 20px; margin-bottom: 50px; border: 1px solid #fff; margin-left: auto; margin-right: auto;">
   {{ content }}
-  
-</div>
 
+</main>

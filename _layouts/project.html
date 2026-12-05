@@ -1,6 +1,103 @@
 ---
 layout: page
 ---
-<div class="iproject">
-    {{ content }}
-</div>
+<article class="iproject">
+    <a href="{{ '/projects' | relative_url }}" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All Projects</a>
+
+    <header class="project-header">
+        <div class="project-eyebrow">
+            {% if page.category %}<span>{{ page.category }}</span>{% endif %}
+            {% if page.year %}<span class="project-eyebrow-sep" aria-hidden="true">&middot;</span><span>{{ page.year }}</span>{% endif %}
+            {% if page.status %}<span class="project-eyebrow-sep" aria-hidden="true">&middot;</span><span>{{ page.status }}</span>{% endif %}
+        </div>
+        <h1>{{ page.title }}</h1>
+
+        {% if page.github or page.demo_url %}
+        <div class="project-actions">
+            {% if page.github %}
+            <a href="{{ page.github }}" target="_blank" rel="noopener noreferrer" class="project-action-btn project-action-primary">
+                <i class="fa-brands fa-github" aria-hidden="true"></i> View on GitHub
+            </a>
+            {% endif %}
+            {% if page.demo_url %}
+            <a href="{{ page.demo_url | relative_url }}" class="project-action-btn">
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> {{ page.demo_label | default: "Open Demo" }}
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if page.tools or page.hardware or page.impact or page.organization %}
+        <dl class="project-meta-grid">
+            {% if page.impact %}
+            <div class="project-meta-item">
+                <dt>Impact</dt>
+                <dd>{{ page.impact }}</dd>
+            </div>
+            {% endif %}
+            {% if page.organization %}
+            <div class="project-meta-item">
+                <dt>Organization</dt>
+                <dd>{{ page.organization }}</dd>
+            </div>
+            {% endif %}
+            {% if page.tools %}
+            <div class="project-meta-item">
+                <dt>Tools</dt>
+                <dd>{{ page.tools }}</dd>
+            </div>
+            {% endif %}
+            {% if page.hardware %}
+            <div class="project-meta-item">
+                <dt>Hardware</dt>
+                <dd>{{ page.hardware }}</dd>
+            </div>
+            {% endif %}
+        </dl>
+        {% endif %}
+    </header>
+
+    <div class="project-body">
+        {{ content }}
+    </div>
+
+    {% assign featured_projects = site.projects | where_exp: "p", "p.featured_order != nil" | sort: "featured_order" %}
+    {% assign other_projects = site.projects | where_exp: "p", "p.featured_order == nil" %}
+    {% assign ordered_projects = featured_projects | concat: other_projects %}
+    {% assign prev_project = nil %}
+    {% assign next_project = nil %}
+    {% for p in ordered_projects %}
+        {% if p.url == page.url %}
+            {% assign cur_idx = forloop.index0 %}
+            {% if cur_idx > 0 %}
+                {% assign prev_idx = cur_idx | minus: 1 %}
+                {% assign prev_project = ordered_projects[prev_idx] %}
+            {% endif %}
+            {% assign next_idx = cur_idx | plus: 1 %}
+            {% if next_idx < ordered_projects.size %}
+                {% assign next_project = ordered_projects[next_idx] %}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+
+    {% if prev_project or next_project %}
+    <nav class="detail-pager" aria-label="Project navigation">
+        <div class="detail-pager-slot">
+            {% if prev_project %}
+            <a href="{{ prev_project.url | relative_url }}" class="detail-pager-link">
+                <span class="detail-pager-label"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous Project</span>
+                <span class="detail-pager-title">{{ prev_project.title }}</span>
+            </a>
+            {% endif %}
+        </div>
+        <div class="detail-pager-slot detail-pager-next">
+            {% if next_project %}
+            <a href="{{ next_project.url | relative_url }}" class="detail-pager-link">
+                <span class="detail-pager-label">Next Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                <span class="detail-pager-title">{{ next_project.title }}</span>
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+</article>

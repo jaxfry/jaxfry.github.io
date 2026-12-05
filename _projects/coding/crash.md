@@ -1,19 +1,17 @@
 ---
 layout: project
 category: "Coding"
-title-style: "Crash - <br/> <span style=\"padding-left: 50px; text-indent: 50px;\"> Crash your browser </span>"
-title: "Crash - Crash your browser"
-description: "A simple website that crashes your browser."
-image: "/assets/images/crash.png"
-alt: "Description of first image"
+title: "Crash — Browser Stress Test"
+description: "A small JavaScript experiment demonstrating how unchecked browser resource allocation can lock up or crash a tab."
+image: "/assets/images/crash.webp"
+alt: "Crash browser stress test experiment banner"
+year: "2023"
+tools: "JavaScript, HTML"
+status: "Archive"
+demo_url: "/pages/crash/"
+demo_label: "Open Experiment (Warning: Crashes Tab)"
 ---
-## Crash - Crash your browser
 
-This project is designed to crash your browser. It is a simple demonstration of how certain web technologies can be used to create a crash.
-<a href="/pages/crash/">Go to page</a>
+A small early JavaScript experiment demonstrating how runaway browser APIs and memory allocation can freeze or crash a browser tab.
 
-
-<div class="info">
-    <h5>Coding Language: JavaScript</h5>
-    <h5>Year: 2023</h5>
-</div>
+Only click the demo link above in a disposable tab—it will intentionally try to crash the tab you open it in.

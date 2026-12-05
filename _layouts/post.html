@@ -2,11 +2,35 @@
 layout: page
 ---
 
-<div class="post-container">
-    <h1>{{ page.title }}</h1>
-    <p>{{ page.date| date: "%m-%d-%Y" }}</p>
-    
+<article class="post-container">
+    <div class="post-header">
+        <a href="{{ '/posts' | relative_url }}" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All Posts</a>
+        <h1>{{ page.title }}</h1>
+        <p class="post-date">{{ page.date | date: "%B %-d, %Y" }}</p>
+    </div>
+
     <section class="post-content">
         {{ content }}
-    </section>    
-</div>
+    </section>
+
+    {% if page.previous or page.next %}
+    <nav class="detail-pager post-pager" aria-label="Post navigation">
+        <div class="detail-pager-slot">
+            {% if page.previous %}
+            <a href="{{ page.previous.url | relative_url }}" class="detail-pager-link">
+                <span class="detail-pager-label"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Older Post</span>
+                <span class="detail-pager-title">{{ page.previous.title }}</span>
+            </a>
+            {% endif %}
+        </div>
+        <div class="detail-pager-slot detail-pager-next">
+            {% if page.next %}
+            <a href="{{ page.next.url | relative_url }}" class="detail-pager-link">
+                <span class="detail-pager-label">Newer Post <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                <span class="detail-pager-title">{{ page.next.title }}</span>
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+</article>

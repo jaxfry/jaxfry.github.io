@@ -1,16 +1,17 @@
 ---
 layout: project
 category: "Coding"
-title-style: "JaxClient - <br/> <span style=\"padding-left: 50px; text-indent: 50px;\"> Worst Minecraft Hacked Client </span>"
-title: "JaxClient - Worst Minecraft Hacked Client"
-description: "A new Minecraft hacked client made by JaxFry."
-image: "/assets/images/hacked-client.png"
-alt: "Description of first image"
+title: "JaxClient — Minecraft Client Mod"
+description: "An early Java Minecraft client modification built to explore game internals, rendering hooks, and modding."
+image: "/assets/images/hacked-client.webp"
+alt: "JaxClient Minecraft client modification showcase"
+year: "2023"
+tools: "Java, Minecraft Modding"
+status: "Archive"
+demo_url: "/pages/client/"
+demo_label: "View Project Page"
 ---
 
-<a href="/pages/client/">Go to page</a>
+**JaxClient** was an early Java project built to learn how Minecraft's client architecture works under the hood—exploring mixin/rendering hooks, keybinds, and custom HUD modules.
 
-<div class="info">
-    <h5>Coding Language: Java</h5>
-    <h5>Year: 2023</h5>
-</div>
+You can check out the original showcase page using the button above.
