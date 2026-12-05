@@ -108,3 +108,124 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 });
+
+// Site-wide Konami Code Easter Egg (↑ ↑ ↓ ↓ ← → ← → B A)
+(function () {
+  const KONAMI = [
+    'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+    'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
+    'b', 'a'
+  ];
+  let progress = 0;
+
+  function triggerKonamiNyan() {
+    if (document.getElementById('konami-nyan-flyby')) return;
+
+    const style = document.createElement('style');
+    style.id = 'konami-nyan-style';
+    style.textContent = `
+      @keyframes konamiFly {
+        0% { transform: translateX(-260px) translateY(0); }
+        25% { transform: translateX(25vw) translateY(-14px); }
+        50% { transform: translateX(55vw) translateY(10px); }
+        75% { transform: translateX(85vw) translateY(-10px); }
+        100% { transform: translateX(calc(100vw + 260px)) translateY(0); }
+      }
+      @keyframes konamiToastIn {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      #konami-nyan-flyby {
+        position: fixed;
+        top: 22vh;
+        left: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+        animation: konamiFly 2.8s linear forwards;
+      }
+      #konami-nyan-flyby .kn-trail {
+        width: 190px;
+        height: 44px;
+        margin-right: -10px;
+        border-radius: 6px 0 0 6px;
+        background: linear-gradient(180deg,
+          #ff0000 0% 16.6%,
+          #ff9900 16.6% 33.3%,
+          #ffff00 33.3% 50%,
+          #33ff00 50% 66.6%,
+          #0099ff 66.6% 83.3%,
+          #6633ff 83.3% 100%);
+        box-shadow: 0 0 22px rgba(248, 147, 38, 0.45);
+      }
+      #konami-nyan-flyby img {
+        width: 68px;
+        height: 68px;
+        border-radius: 10px;
+        image-rendering: pixelated;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      }
+      #konami-nyan-toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: rgba(24, 24, 24, 0.94);
+        border: 1px solid rgba(248, 147, 38, 0.65);
+        color: #f3f3f3;
+        font-family: "Montserrat", sans-serif;
+        font-size: 0.86rem;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(10px);
+        animation: konamiToastIn 0.25s ease-out;
+      }
+      #konami-nyan-toast a {
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: #f89326;
+        color: #161616;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      #konami-nyan-toast a:hover { filter: brightness(1.1); }
+    `;
+    document.head.appendChild(style);
+
+    const flyby = document.createElement('div');
+    flyby.id = 'konami-nyan-flyby';
+    flyby.innerHTML = '<div class="kn-trail"></div><img src="/pages/crash/cat.png" alt="Nyan Cat">';
+    document.body.appendChild(flyby);
+
+    const toast = document.createElement('div');
+    toast.id = 'konami-nyan-toast';
+    toast.innerHTML = '<span><strong>Secret Unlocked!</strong> Ready for browser chaos?</span><a href="/pages/crash/">Enter Crash Lab &rarr;</a>';
+    document.body.appendChild(toast);
+
+    setTimeout(() => { flyby.remove(); }, 3000);
+    setTimeout(() => {
+      toast.remove();
+      style.remove();
+    }, 7500);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const expected = KONAMI[progress];
+    const pressed = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (pressed === expected) {
+      progress++;
+      if (progress === KONAMI.length) {
+        progress = 0;
+        triggerKonamiNyan();
+      }
+    } else {
+      progress = pressed === KONAMI[0] ? 1 : 0;
+    }
+  });
+})();
